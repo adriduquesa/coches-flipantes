@@ -132,6 +132,11 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 #myCode{font:400 clamp(48px,12vw,80px)/1 Bungee,Impact,sans-serif;color:var(--yel);letter-spacing:8px;margin:12px 0;text-align:center;min-height:1em}
 #codeIn{text-transform:uppercase;font-size:26px;letter-spacing:6px;width:180px}
 #netStatus{font-weight:900;color:#fde68a;min-height:1.4em}
+#load{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(#3fb4f5,#8fd6ff 60%,#1f9e46 60%,#188a3c)}
+#load.on{display:flex}
+#loadCv{width:min(900px,96vw);aspect-ratio:1200/360;height:auto}
+#loadTxt{font:400 clamp(26px,6vw,44px)/1 Bungee,Impact,sans-serif;color:#fff;-webkit-text-stroke:2px #0a1230;paint-order:stroke fill;text-shadow:0 4px 0 #0a1230}
+#loadBar{width:min(420px,80vw)}
 #adminForm .btn2{min-height:48px}
 #adminTag{display:none;margin-top:8px;background:linear-gradient(90deg,#ffd21f,#ff7a1a);color:#1a1a1a;font-weight:900;padding:6px 14px;border-radius:99px;text-align:center}
 .big.purple{background:#8b5cf6;color:#fff;box-shadow:0 6px 0 #5b21b6}
@@ -288,6 +293,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <button class="tb" id="tn2">Nitro</button>
 </section>
 
+<div id="load"><canvas id="loadCv" width="1200" height="360"></canvas><div id="loadTxt">Cargando...</div><div class="bar" id="loadBar"><i></i></div></div>
 <div class="over" id="gift"><div class="card"><h2>¡Regalo del día!</h2><p>🎁 Volviste a jugar: tomá <b>50 monedas</b> gratis.</p><p style="font-size:15px;opacity:.8">Volvé mañana para otro regalo.</p><button class="big" id="bGift">¡Gracias!</button></div></div>
 <div class="over" id="pause"><div class="card">
   <h2>Pausa</h2>
@@ -448,11 +454,22 @@ $('adminForm').onsubmit=async e=>{e.preventDefault();const pw=$('adminPw').value
   $('adminPw').value='';if(ok){if(!Array.isArray(S.adminOk))S.adminOk=[];S.adminOk.push(vipKey());save();$('adminMsg').textContent='¡Bienvenido, admin!';snd(880,.12,'triangle');setTimeout(()=>snd(1320,.15,'triangle'),110)}else{$('adminMsg').textContent='Contraseña incorrecta';snd(160,.2,'sawtooth')}updCoins()};
 $('bSnd').onclick=()=>{S.snd=!S.snd;save();updMenu();initAudio();snd(660,.08)};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{snd(440,.06);show(b.dataset.go)});
-$('bPlay').onclick=()=>{initAudio();if(S.mode===2){show('online');onlineHint()}else{NET.on=false;startMatch()}};
-$('bShop').onclick=()=>{initAudio();snd(520,.06);show('shop')};
-$('bHelp').onclick=()=>{initAudio();snd(520,.06);show('help')};
-$('bFriends').onclick=()=>{initAudio();snd(520,.06);show('online');onlineHint()};
-$('bPass').onclick=()=>{initAudio();snd(520,.06);show('pass')};
+let LD=null;
+function loadThen(fn,txt){if(LD)return;initAudio();snd(520,.06);const el=$('load'),cv=$('loadCv'),c=cv.getContext('2d'),bar=$('loadBar').firstElementChild,dur=1300,t0=performance.now(),L=look();
+  $('loadTxt').textContent=txt||'Cargando...';el.classList.add('on');LD=1;
+  const fr=now=>{const k=Math.min(1,(now-t0)/dur);c.clearRect(0,0,1200,360);
+    c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,300,1200,8);
+    const x=-120+k*1440,bx=x+150,by=290-BR-Math.abs(Math.sin(k*14))*120;
+    for(let i=1;i<6;i++){c.globalAlpha=.5-i*.08;c.fillStyle=i%2?'#ff8a00':'#ffd21f';c.beginPath();c.arc(x-70-i*26,262+Math.sin(now/60+i)*6,12-i,0,7);c.fill()}c.globalAlpha=1;
+    drawBall(c,bx,by,BR,k*30);drawCar(c,x,262,1.6,L,1,-.05,{boost:true,wr:k*60});
+    bar.style.width=(k*100)+'%';if(k<1&&Math.random()<.15)snd(90+k*200,.05,'sawtooth',.02);
+    if(k<1)requestAnimationFrame(fr);else{el.classList.remove('on');LD=null;fn()}};
+  requestAnimationFrame(fr)}
+$('bPlay').onclick=()=>loadThen(()=>{if(S.mode===2){show('online');onlineHint()}else{NET.on=false;startMatch()}},'¡A la cancha!');
+$('bShop').onclick=()=>loadThen(()=>show('shop'),'Abriendo la tienda...');
+$('bHelp').onclick=()=>loadThen(()=>show('help'));
+$('bFriends').onclick=()=>loadThen(()=>{show('online');onlineHint()},'Buscando a tus amigos...');
+$('bPass').onclick=()=>loadThen(()=>show('pass'),'Abriendo el Pase...');
 
 /* ---------- shop ---------- */
 let tab='color';
