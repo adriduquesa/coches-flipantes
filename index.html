@@ -29,7 +29,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .big.blue{background:#2563eb;color:#fff;box-shadow:0 6px 0 #1e3a8a}
 .big.white{background:#fff;color:#0b1d4a;box-shadow:0 6px 0 #94a3b8;font-size:20px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.seg{background:rgba(255,255,255,.15);padding:10px 14px;border-radius:12px;font-weight:900;min-height:44px}
+.seg{background:#1d4ed8;color:#fff;box-shadow:0 3px 0 #1e3a8a;padding:10px 14px;border-radius:12px;font-weight:900;min-height:44px}
 .seg.on{background:#fff;color:#0b1d4a}
 .lbl{font-weight:900;margin:14px 0 6px;text-align:center}
 .coins{position:fixed;top:12px;right:12px;background:rgba(0,0,0,.45);padding:8px 14px;border-radius:99px;font-weight:900;display:flex;align-items:center;gap:8px;z-index:5}
@@ -106,6 +106,13 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 .cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;pointer-events:none;animation:fall linear infinite;z-index:0}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 #menu>*{position:relative;z-index:1}
+#menu .btns{width:min(290px,86vw);gap:9px}
+#menu .btns .big{font-size:19px;padding:12px;border-radius:14px;box-shadow:0 4px 0 #b45309}
+#menu .btns .big.pink{box-shadow:0 4px 0 #9f1239}#menu .btns .big.green{box-shadow:0 4px 0 #047857}#menu .btns .big.blue{box-shadow:0 4px 0 #1e3a8a}#menu .btns .big.purple{box-shadow:0 4px 0 #5b21b6}
+#menu .btns .duo{gap:9px}#menu .btns .duo .big{font-size:15px;padding:10px 6px}
+#menu .lbl{margin:9px 0 4px;font-size:15px}
+#menu .seg{padding:7px 11px;min-height:38px;font-size:15px}
+#menu .nm{font-size:17px;padding:7px 12px;width:min(220px,80vw)}
 #menu .mleft,#menu .mright{display:flex;flex-direction:column;align-items:center}
 @media (min-width:760px){#menu.on{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;align-content:start;gap:20px;padding:20px 40px 40px}
  #menu .mright{align-items:flex-end;margin-top:clamp(20px,9vh,90px);padding-right:10px}#menu .mright .lbl,#menu .mright .row{align-self:flex-end}}
@@ -121,7 +128,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 #chatIn{flex:1;font:800 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:0;min-height:44px}
 #chatBox .send{background:var(--yel);color:#111;font-weight:900;padding:0 16px;border-radius:10px;min-height:44px}
 #quick{display:flex;flex-wrap:wrap;gap:6px}
-#quick button{background:rgba(255,255,255,.15);padding:8px 10px;border-radius:10px;font-weight:800;font-size:14px;min-height:40px}
+#quick button{background:#1d4ed8;padding:8px 10px;border-radius:10px;font-weight:800;font-size:14px;min-height:40px}
 #myCode{font:400 clamp(48px,12vw,80px)/1 Bungee,Impact,sans-serif;color:var(--yel);letter-spacing:8px;margin:12px 0;text-align:center;min-height:1em}
 #codeIn{text-transform:uppercase;font-size:26px;letter-spacing:6px;width:180px}
 #netStatus{font-weight:900;color:#fde68a;min-height:1.4em}
