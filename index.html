@@ -121,6 +121,28 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 #myCode{font:400 clamp(48px,12vw,80px)/1 Bungee,Impact,sans-serif;color:var(--yel);letter-spacing:8px;margin:12px 0;text-align:center;min-height:1em}
 #codeIn{text-transform:uppercase;font-size:26px;letter-spacing:6px;width:180px}
 #netStatus{font-weight:900;color:#fde68a;min-height:1.4em}
+#adminTag{display:none;margin-top:8px;background:linear-gradient(90deg,#ffd21f,#ff7a1a);color:#1a1a1a;font-weight:900;padding:6px 14px;border-radius:99px;text-align:center}
+.big.purple{background:#8b5cf6;color:#fff;box-shadow:0 6px 0 #5b21b6}
+.btns .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns .duo .big{font-size:20px;padding:14px 8px}
+#friendCode{font:400 clamp(34px,8vw,52px)/1 Bungee,Impact,sans-serif;color:var(--yel);letter-spacing:6px;text-align:center;margin:6px 0;user-select:text;-webkit-user-select:text}
+.small{font-size:15px;opacity:.85}
+#fName{width:170px}#fCode{text-transform:uppercase;letter-spacing:4px;width:170px}
+.btn2{background:var(--yel);color:#111;font-weight:900;padding:0 16px;border-radius:12px;min-height:48px}
+.btn2.red{background:#fecaca;color:#7f1d1d}.btn2.blue{background:#2563eb;color:#fff}
+#fList{display:grid;gap:8px;margin:10px 0}
+.fr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:14px;padding:8px 10px}
+.fr b{flex:1;font-size:19px;overflow-wrap:anywhere}.fr code{font:900 15px Nunito,sans-serif;opacity:.7;letter-spacing:2px}
+#passTop{width:min(900px,100%);background:rgba(10,18,48,.8);border-radius:20px;padding:14px 18px;font-weight:800;text-align:center}
+#passLv{font:400 clamp(26px,5vw,38px)/1 Bungee,Impact,sans-serif;color:var(--yel)}
+.bar{height:22px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0 6px;border:2px solid rgba(255,255,255,.4)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd21f,#ff7a1a,#ec4899);border-radius:99px}
+#passGrid{margin-top:12px}
+.pt{background:rgba(10,18,48,.8);border:3px solid transparent;border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;text-align:center}
+.pt.can{border-color:var(--yel);box-shadow:0 0 14px rgba(255,210,31,.6)}.pt.done{opacity:.6}.pt.lock{filter:grayscale(.7);opacity:.75}
+.pt .lv{font:400 15px Bungee,Impact,sans-serif;color:#93c5fd}
+.pt canvas{width:120px;height:66px}.pt .ic{height:66px;display:grid;place-items:center;font:400 26px Bungee,Impact,sans-serif;color:var(--yel)}
+.pt button{background:var(--yel);color:#111;font-weight:900;border-radius:10px;padding:6px 12px;min-height:40px}
+.pt small{font-weight:900;color:#cbd5e1}
 .help .big{width:100%}
 @media (prefers-reduced-motion:reduce){.ballsvg,.lt,.cf,.cl{animation:none}.cf{display:none}#msg.on{animation:none}}
 </style>
@@ -143,10 +165,12 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <div class="btns">
     <button class="big" id="bPlay">¡Jugar!</button>
     <button class="big pink" id="bShop">Tienda de autos</button>
+    <div class="duo"><button class="big blue" id="bFriends">Amigos</button><button class="big purple" id="bPass">Pase Flipante</button></div>
     <button class="big green" id="bHelp">Cómo se juega</button>
   </div>
   <div class="lbl">Tu nombre</div>
   <input class="nm" id="nameIn" maxlength="12" autocomplete="off" spellcheck="false">
+  <div id="adminTag">👑 ADMIN: todo desbloqueado y monedas infinitas</div>
   <div class="lbl">Modo</div>
   <div class="row" id="modeRow"><button class="seg" data-m="0">Contra la compu</button><button class="seg" data-m="1">2 jugadores</button><button class="seg" data-m="2">Online</button></div>
   <div class="lbl">Rival</div>
@@ -186,6 +210,10 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
     <p>Elegí <b>2 jugadores</b> en el menú. Jugador 1 (izquierda): <kbd>A</kbd><kbd>D</kbd> moverse, <kbd>W</kbd> saltar, <kbd>S</kbd> nitro. Jugador 2 (derecha): <kbd>←</kbd><kbd>→</kbd> moverse, <kbd>↑</kbd> saltar, <kbd>↓</kbd> nitro.</p>
     <h3>Online</h3>
     <p>Elegí <b>Online</b> en el menú. Uno toca <b>Crear sala</b> y le pasa el código de 4 letras al otro, que lo escribe y toca <b>Entrar</b>. En cada sala hay solo 2 jugadores y el chat es solo entre ustedes.</p>
+    <h3>Amigos</h3>
+    <p>En <b>Amigos</b> tenés tu código de 6 letras. Pasáselo a alguien que conozcas y agregá el suyo. Cuando los dos se agregaron y tienen abierta esa pantalla, tocá <b>Desafiar</b>.</p>
+    <h3>Pase Flipante</h3>
+    <p>Cada partido te da XP. Con XP subís de nivel y reclamás premios: monedas, colores, diseños y ¡un Ovni! Es gratis, todo se gana jugando.</p>
     <h3>Truco para volar</h3>
     <p>Saltá y, en el aire, mantené apretado el nitro. ¡Tu auto sale volando! Así podés pegarle a la pelota cuando está alta.</p>
     <h3>Nitro gratis</h3>
@@ -195,9 +223,24 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   </div>
 </section>
 
+<section id="pass" class="screen">
+  <div class="top"><button class="back" data-go="menu">◀ Volver</button><h2>Pase Flipante</h2></div>
+  <div id="passTop"><div id="passLv"></div><div class="bar"><i id="passBar"></i></div><div id="passTxt"></div>
+  <p class="small" style="margin:6px 0 0">Ganás puntos (XP) en cada partido: por jugar, por cada gol y por ganar. Es gratis: todo se gana jugando, sin plata de verdad.</p></div>
+  <div class="grid" id="passGrid"></div>
+</section>
+
 <section id="online" class="screen">
-  <div class="top"><button class="back" id="onBack">◀ Volver</button><h2>Online</h2></div>
+  <div class="top"><button class="back" id="onBack">◀ Volver</button><h2>Online y amigos</h2></div>
   <div class="help">
+    <h3>Tus amigos</h3>
+    <p>Tu código de amigo es:</p>
+    <div id="friendCode"></div>
+    <p class="small">Pasáselo solo a gente que conocés de verdad (tu hermano, tus primos, amigos del cole). No hay buscador: para jugar, los dos se tienen que agregar con el código.</p>
+    <div class="row"><input class="nm" id="fName" maxlength="12" autocomplete="off" placeholder="Nombre"><input class="nm" id="fCode" maxlength="6" autocomplete="off" placeholder="CÓDIGO"><button class="btn2" id="bAddF">Agregar</button></div>
+    <div id="fList"></div>
+    <p class="small">Para desafiar a un amigo, los dos tienen que tener abierta esta pantalla.</p>
+    <h3>Sala con código</h3>
     <p>Jugá con alguien que conozcas, cada uno en su compu, tablet o celu. Uno crea la sala y le pasa el código al otro. En cada sala entran solo 2 y el chat es solo entre ustedes.</p>
     <button class="big" id="bHost">Crear sala</button>
     <div id="myCode"></div>
@@ -249,10 +292,19 @@ const COLORS=['#e63946','#1d7cf2','#ffd21f','#22c55e','#ff7a1a','#ec4899','#14b8
 const BODIES=[{id:'bolido',n:'Bólido',p:0},{id:'buggy',n:'Buggy',p:100},{id:'tiburon',n:'Tiburón',p:120},{id:'burbuja',n:'Burbuja',p:150},{id:'combi',n:'Combi',p:160},{id:'pickup',n:'Camioneta',p:180},{id:'monstruo',n:'Monstruo',p:200},{id:'formula',n:'Fórmula',p:250},{id:'cohete',n:'Cohete',p:300}];
 const DECALS=[{id:'nada',n:'Liso',p:0},{id:'rayas',n:'Rayas',p:0},{id:'lunares',n:'Lunares',p:80},{id:'nueve',n:'Número 9',p:90},{id:'llamas',n:'Llamas',p:100},{id:'rayo',n:'Rayo',p:120},{id:'estrellas',n:'Estrellas',p:150},{id:'tigre',n:'Tigre',p:220}];
 
+const PASS_COLORS=[{c:'#d4af37',n:'Oro'},{c:'#c0c7d1',n:'Cromo'},{c:'#39ff14',n:'Neón'}];
+BODIES.push({id:'ovni',n:'Ovni',p:-1});
+DECALS.push({id:'arcoiris',n:'Arcoíris',p:-1},{id:'cuadros',n:'Cuadros',p:-1},{id:'galaxia',n:'Galaxia',p:-1},{id:'corona',n:'Corona',p:-1});
+const ALLCOLORS=COLORS.concat(PASS_COLORS.map(x=>x.c));
+const XPLV=150,PASS=[{m:50},{col:'#d4af37'},{m:75},{d:'arcoiris'},{m:100},{col:'#c0c7d1'},{d:'cuadros'},{m:120},{col:'#39ff14'},{b:'ovni'},{m:150},{m:150},{m:175},{d:'galaxia'},{m:200},{m:200},{m:250},{m:250},{m:300},{m:500,d:'corona'}];
+const passLvOf=id=>PASS.findIndex(r=>r.b===id||r.d===id||r.col===id)+1;
 const KEY='cochesFlipantes1';
 let S={coins:150,color:'#1d7cf2',body:'bolido',decal:'rayas',owned:['bolido','nada','rayas'],diff:1,snd:true,name:'OWNER1*',mode:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')S=Object.assign(S,s)}catch(e){}
+if(!Array.isArray(S.friends))S.friends=[];if(!Array.isArray(S.claimed))S.claimed=[];S.xp=+S.xp||0;
+if(!/^[A-Z]{6}$/.test(S.myCode||'')){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';S.myCode=Array.from({length:6},()=>A[Math.random()*A.length|0]).join('');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const isAdmin=()=>/^(taito|valenchu)$/i.test(String(S.name||'').trim());
 const look=()=>({color:S.color,body:S.body,decal:S.decal});
 
 /* ---------- sound ---------- */
@@ -277,6 +329,7 @@ function bodyPath(c,b){
   else if(b==='pickup'){c.moveTo(-52,10);c.lineTo(-52,-16);c.lineTo(-6,-16);c.lineTo(-4,-36);c.lineTo(20,-36);c.lineTo(32,-18);c.lineTo(52,-14);c.lineTo(52,10)}
   else if(b==='formula'){c.moveTo(-54,8);c.lineTo(-56,-28);c.lineTo(-44,-28);c.lineTo(-42,-10);c.lineTo(-16,-12);c.lineTo(-8,-22);c.lineTo(6,-22);c.lineTo(14,-12);c.lineTo(58,-4);c.lineTo(58,8)}
   else if(b==='combi'){c.moveTo(-50,10);c.lineTo(-50,-40);c.quadraticCurveTo(-50,-46,-42,-46);c.lineTo(40,-46);c.quadraticCurveTo(50,-44,52,-30);c.lineTo(54,10)}
+  else if(b==='ovni'){c.moveTo(-58,0);c.quadraticCurveTo(-50,-16,-24,-18);c.quadraticCurveTo(-18,-44,0,-44);c.quadraticCurveTo(18,-44,24,-18);c.quadraticCurveTo(50,-16,58,0);c.quadraticCurveTo(30,12,0,12);c.quadraticCurveTo(-30,12,-58,0)}
   else if(b==='buggy'){c.moveTo(-46,6);c.lineTo(-40,-12);c.lineTo(-20,-14);c.lineTo(-12,-36);c.lineTo(-6,-36);c.lineTo(0,-14);c.lineTo(30,-14);c.lineTo(48,-2);c.lineTo(46,6)}
   else {c.moveTo(-52,10);c.lineTo(-58,-24);c.lineTo(-40,-14);c.lineTo(-10,-26);c.lineTo(24,-24);c.quadraticCurveTo(56,-14,56,2);c.lineTo(50,10)}
   c.closePath();
@@ -290,6 +343,7 @@ function windowPath(c,b){
   else if(b==='pickup'){c.moveTo(0,-32);c.lineTo(18,-32);c.lineTo(27,-19);c.lineTo(0,-19)}
   else if(b==='formula'){c.moveTo(-6,-20);c.lineTo(4,-20);c.lineTo(9,-13);c.lineTo(-6,-13)}
   else if(b==='combi'){c.moveTo(-42,-40);c.lineTo(40,-40);c.quadraticCurveTo(46,-38,47,-28);c.lineTo(-42,-28)}
+  else if(b==='ovni'){c.ellipse(0,-26,15,13,0,Math.PI,0);c.lineTo(15,-20);c.lineTo(-15,-20)}
   else if(b==='buggy'){c.moveTo(-10,-32);c.lineTo(-6,-32);c.lineTo(-1,-16);c.lineTo(-15,-16)}
   else {c.moveTo(-2,-22);c.lineTo(22,-21);c.quadraticCurveTo(38,-16,40,-10);c.lineTo(-2,-11)}
   c.closePath();
@@ -305,6 +359,10 @@ function decal(c,d,col){
   else if(d==='rayo'){c.fillStyle='#ffd21f';c.strokeStyle='#111827';c.lineWidth=2;c.beginPath();c.moveTo(-30,-16);c.lineTo(-2,-16);c.lineTo(-12,-6);c.lineTo(12,-6);c.lineTo(-26,12);c.lineTo(-16,0);c.lineTo(-36,0);c.closePath();c.fill();c.stroke()}
   else if(d==='estrellas'){c.fillStyle=light(col)?'#e63946':'#ffd21f';star(c,-30,-2,8);star(c,-6,4,6);star(c,22,-2,7);star(c,40,4,4)}
   else if(d==='tigre'){c.globalAlpha=.9;c.fillStyle='#111827';for(let x=-46;x<50;x+=13){c.beginPath();c.moveTo(x,12);c.lineTo(x+7,-4);c.lineTo(x+3,-30);c.lineTo(x+10,-6);c.lineTo(x+6,12);c.closePath();c.fill()}}
+  else if(d==='arcoiris'){c.globalAlpha=.85;['#e63946','#ff7a1a','#ffd21f','#22c55e','#1d7cf2','#8b5cf6'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(-70,-50+i*10,140,10)})}
+  else if(d==='cuadros'){c.globalAlpha=.85;for(let y=-50;y<14;y+=9)for(let x=-63;x<63;x+=9)if(((x+63)/9+(y+50)/9)%2<1){c.fillRect(x,y,9,9)}}
+  else if(d==='galaxia'){const g=c.createLinearGradient(-60,-40,60,10);g.addColorStop(0,'#1e1b4b');g.addColorStop(.5,'#7c3aed');g.addColorStop(1,'#db2777');c.globalAlpha=.85;c.fillStyle=g;c.fillRect(-70,-50,140,64);c.globalAlpha=1;c.fillStyle='#fff';[[-40,-6],[-22,-20],[-8,2],[8,-14],[26,-4],[40,-18],[-30,6],[18,6],[0,-30],[34,4]].forEach(([x,y],i)=>{c.beginPath();c.arc(x,y,i%3?1.6:2.6,0,7);c.fill()});star(c,-14,-8,5)}
+  else if(d==='corona'){c.fillStyle='#ffd21f';c.strokeStyle='#92400e';c.lineWidth=2;c.beginPath();c.moveTo(-40,6);c.lineTo(-42,-14);c.lineTo(-32,-6);c.lineTo(-24,-20);c.lineTo(-16,-6);c.lineTo(-6,-14);c.lineTo(-8,6);c.closePath();c.fill();c.stroke();c.fillStyle='#e63946';c.beginPath();c.arc(-24,-1,3,0,7);c.fill();c.fillStyle='#1d7cf2';c.beginPath();c.arc(-34,0,2.4,0,7);c.arc(-14,0,2.4,0,7);c.fill()}
   c.globalAlpha=1;
 }
 function drawCar(c,x,y,s,L,dir=1,tilt=0,o={}){
@@ -350,19 +408,21 @@ function drawBall(c,x,y,r,rot){
 }
 
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('coinBox').style.display=id==='game'?'none':'flex';cur=id;if(id==='shop')renderShop();updCoins()}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('coinBox').style.display=id==='game'?'none':'flex';cur=id;if(id==='shop')renderShop();if(id==='pass')renderPass();if(id==='online'){renderFriends();frListen()}else if(id!=='game')frStop();updCoins()}
 let cur='menu';
-function updCoins(){$('coinN').textContent=S.coins}
+function updCoins(){$('coinN').textContent=isAdmin()?'∞':S.coins;$('adminTag').style.display=isAdmin()?'block':'none'}
 function updMenu(){for(const b of document.querySelectorAll('#modeRow .seg'))b.classList.toggle('on',+b.dataset.m===S.mode);for(const b of document.querySelectorAll('#diffRow .seg'))b.classList.toggle('on',+b.dataset.d===S.diff);$('bSnd').textContent=S.snd?'Sí':'No';$('bSnd').classList.toggle('on',S.snd)}
 document.querySelectorAll('#modeRow .seg').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;save();updMenu();initAudio();snd(660,.08)});
 document.querySelectorAll('#diffRow .seg').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();updMenu();initAudio();snd(660,.08)});
-const nameIn=$('nameIn');nameIn.value=S.name;nameIn.oninput=()=>{S.name=nameIn.value.trim().slice(0,12);save()};
+const nameIn=$('nameIn');nameIn.value=S.name;nameIn.oninput=()=>{S.name=nameIn.value.trim().slice(0,12);save();updCoins()};
 nameIn.addEventListener('keydown',e=>{if(e.key==='Enter')nameIn.blur()});
 $('bSnd').onclick=()=>{S.snd=!S.snd;save();updMenu();initAudio();snd(660,.08)};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{snd(440,.06);show(b.dataset.go)});
 $('bPlay').onclick=()=>{initAudio();if(S.mode===2){show('online');onlineHint()}else{NET.on=false;startMatch()}};
 $('bShop').onclick=()=>{initAudio();snd(520,.06);show('shop')};
 $('bHelp').onclick=()=>{initAudio();snd(520,.06);show('help')};
+$('bFriends').onclick=()=>{initAudio();snd(520,.06);show('online');onlineHint()};
+$('bPass').onclick=()=>{initAudio();snd(520,.06);show('pass')};
 
 /* ---------- shop ---------- */
 let tab='color';
@@ -370,14 +430,16 @@ document.querySelectorAll('#tabs .seg').forEach(b=>b.onclick=()=>{tab=b.dataset.
 function renderShop(){
   const g=$('grid');
   if(tab==='color'){
-    g.innerHTML=COLORS.map(c=>`<button class="opt${S.color===c?' eq':''}" data-c="${c}"><span class="sw" style="background:${c}"></span><small>${S.color===c?'Puesto':'Gratis'}</small></button>`).join('');
-    g.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.color=b.dataset.c;save();snd(700,.07,'triangle');renderShop()});
+    g.innerHTML=ALLCOLORS.map(c=>{const pc=!COLORS.includes(c),own=!pc||S.owned.includes(c)||isAdmin();return `<button class="opt${S.color===c?' eq':''}${own?'':' lock'}" data-c="${c}"><span class="sw" style="background:${c}"></span><small>${S.color===c?'Puesto':own?(pc?'Del Pase':'Gratis'):'Pase nivel '+passLvOf(c)}</small></button>`}).join('');
+    g.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!COLORS.includes(c)&&!S.owned.includes(c)&&!isAdmin()){$('shopTip').textContent=`Este color se gana en el Pase Flipante (nivel ${passLvOf(c)}).`;snd(160,.2,'sawtooth');return}S.color=c;save();snd(700,.07,'triangle');renderShop()});
   }else{
     const list=tab==='body'?BODIES:DECALS,key=tab;
-    g.innerHTML=list.map(o=>{const own=S.owned.includes(o.id),eq=S[key]===o.id;return `<button class="opt${eq?' eq':''}${own?'':' lock'}" data-id="${o.id}"><canvas width="240" height="132"></canvas>${o.n}<small>${eq?'Puesto':own?'Tuyo: tocá para ponerlo':o.p+' monedas'}</small></button>`}).join('');
+    g.innerHTML=list.map(o=>{const own=S.owned.includes(o.id)||isAdmin(),eq=S[key]===o.id;return `<button class="opt${eq?' eq':''}${own?'':' lock'}" data-id="${o.id}"><canvas width="240" height="132"></canvas>${o.n}<small>${eq?'Puesto':own?'Tuyo: tocá para ponerlo':o.p<0?'Pase nivel '+passLvOf(o.id):o.p+' monedas'}</small></button>`}).join('');
     g.querySelectorAll('.opt').forEach(b=>{
       const L=look();L[key]=b.dataset.id;const cv=b.querySelector('canvas'),c=cv.getContext('2d');c.scale(2,2);drawCar(c,60,40,.95,L,1,0);
       b.onclick=()=>{const id=b.dataset.id,o=list.find(x=>x.id===id);
+        if(isAdmin()&&!S.owned.includes(id))S.owned.push(id);
+        if(!S.owned.includes(id)&&o.p<0){$('shopTip').textContent=`${o.n} se gana en el Pase Flipante (nivel ${passLvOf(id)}).`;snd(160,.2,'sawtooth');return}
         if(!S.owned.includes(id)){if(S.coins<o.p){$('shopTip').textContent=`Te faltan ${o.p-S.coins} monedas. ¡Jugá un partido para ganar más!`;snd(160,.2,'sawtooth');return}
           S.coins-=o.p;S.owned.push(id);$('shopTip').textContent=`¡Compraste ${o.n}!`;snd(880,.12,'triangle');setTimeout(()=>snd(1320,.15,'triangle'),110)}
         else snd(700,.07,'triangle');
@@ -385,6 +447,26 @@ function renderShop(){
     });
   }
 }
+
+/* ---------- pase flipante ---------- */
+const passLv=()=>isAdmin()?PASS.length:Math.min(PASS.length,Math.floor(S.xp/XPLV));
+function rewardName(r){const a=[];if(r.m)a.push(r.m+' monedas');if(r.col)a.push('Color '+PASS_COLORS.find(x=>x.c===r.col).n);if(r.b)a.push('Auto '+BODIES.find(x=>x.id===r.b).n);if(r.d)a.push('Diseño '+DECALS.find(x=>x.id===r.d).n);return a.join(' + ')}
+function renderPass(){
+  const lv=passLv(),inLv=Math.max(0,S.xp-lv*XPLV);
+  $('passLv').textContent=lv>=PASS.length?'¡Pase completo!':'Nivel '+lv+' de '+PASS.length;
+  $('passBar').style.width=(lv>=PASS.length?100:inLv/XPLV*100)+'%';
+  $('passTxt').textContent=lv>=PASS.length?'¡Sos un crack! Ganaste todos los premios.':`${inLv} / ${XPLV} XP para el nivel ${lv+1}`;
+  const g=$('passGrid');
+  g.innerHTML=PASS.map((r,i)=>{const n=i+1,done=S.claimed.includes(n),can=!done&&lv>=n;
+    const vis=(r.b||r.d||r.col)?'<canvas width="240" height="132"></canvas>':`<div class="ic"><span class="coin"></span>${r.m}</div>`;
+    return `<div class="pt${done?' done':can?' can':lv<n?' lock':''}" data-n="${n}"><span class="lv">Nivel ${n}</span>${vis}<span>${rewardName(r)}</span>${done?'<small>¡Ya es tuyo!</small>':can?'<button>Reclamar</button>':'<small>Bloqueado</small>'}</div>`}).join('');
+  g.querySelectorAll('.pt').forEach(el=>{const n=+el.dataset.n,r=PASS[n-1],cv=el.querySelector('canvas');
+    if(cv){const L=look();if(r.col)L.color=r.col;if(r.b)L.body=r.b;if(r.d)L.decal=r.d;const c=cv.getContext('2d');c.scale(2,2);drawCar(c,60,40,.95,L,1,0)}
+    const b=el.querySelector('button');if(b)b.onclick=()=>claimPass(n)});
+}
+function claimPass(n){const r=PASS[n-1];if(!r||S.claimed.includes(n)||passLv()<n)return;
+  S.claimed.push(n);if(r.m)S.coins+=r.m;for(const id of [r.col,r.b,r.d])if(id&&!S.owned.includes(id))S.owned.push(id);
+  save();updCoins();renderPass();snd(880,.12,'triangle');setTimeout(()=>snd(1320,.15,'triangle'),110)}
 
 /* ---------- game state ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -641,10 +723,11 @@ function endMatch(){
   M.state='end';
   if(NET.on&&NET.role==='host')net({t:'end',s1:M.s1,s2:M.s2});
   const g2=NET.on&&NET.role==='guest',mine=g2?M.s2:M.s1,win=g2?M.s2>M.s1:M.s1>M.s2,earn=20+mine*15+(win?60:0);
+  const lv0=passLv(),xp=30+mine*20+(win?50:0);S.xp+=xp;
   S.coins+=earn;save();
   if(NET.on)$('endT').textContent=win?'¡Ganaste!':`¡Ganó ${M.names[g2?0:1]}!`;else $('endT').textContent=S.mode===1?(win?`¡Ganó ${S.name||'Jugador 1'}!`:'¡Ganó Jugador 2!'):(win?'¡Ganaste!':'¡Casi!');
   $('endS').textContent=`${M.names[0]} ${M.s1} - ${M.s2} ${M.names[1]}`;
-  $('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn} monedas`;
+  const lv1=passLv();$('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn} monedas · +${xp} XP del Pase`+(lv1>lv0?`<br>¡Subiste al nivel ${lv1} del Pase Flipante! Andá a reclamar tu premio.`:'');
   $('end').classList.add('on');
   if(win)[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'square',.06),i*120));
 }
@@ -874,8 +957,8 @@ function status(t){$('netStatus').textContent=t}
 function onlineHint(){$('myCode').textContent='';status(/claude/.test(location.hostname)?'Ojo: el modo online funciona en la página de GitHub del juego, no desde acá.':'')}
 function loadPeer(cb){if(window.Peer)return cb();const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=cb;sc.onerror=()=>status('No se pudo cargar el modo online. Revisá internet.');document.head.append(sc)}
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>A[Math.random()*A.length|0]).join('')}
-function netReset(){const c=NET.conn,pr=NET.peer;Object.assign(NET,{on:false,role:null,peer:null,conn:null});try{c&&c.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}}
-function cleanLook(l){l=l||{};return{color:COLORS.includes(l.color)?l.color:'#ff7a1a',body:BODIES.some(b=>b.id===l.body)?l.body:'bolido',decal:DECALS.some(d=>d.id===l.decal)?l.decal:'rayas'}}
+function netReset(){const c=NET.conn,pr=NET.peer;Object.assign(NET,{on:false,role:null,peer:null,conn:null,fname:''});try{c&&c.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}}
+function cleanLook(l){l=l||{};return{color:ALLCOLORS.includes(l.color)?l.color:'#ff7a1a',body:BODIES.some(b=>b.id===l.body)?l.body:'bolido',decal:DECALS.some(d=>d.id===l.decal)?l.decal:'rayas'}}
 const cleanName=(n,d)=>String(n||'').slice(0,12).trim()||d;
 function netLost(){if(!NET.role)return;const inGame=cur==='game';netReset();if(inGame){sayText('Tu amigo se desconectó',2.5);setTimeout(()=>{$('end').classList.remove('on');$('pause').classList.remove('on');show('menu')},2500)}else status('Se cortó la conexión.')}
 function hostStart(){const o={hl:look(),gl:NET.gl,hn:S.name||'Jugador 1',gn:NET.gn};net({t:'start',o});$('end').classList.remove('on');NET.rin={l:false,r:false,j:false,n:false};startMatch(o)}
@@ -883,12 +966,12 @@ function packCar(c){return[Math.round(c.x),Math.round(c.y),Math.round(c.vx),Math
 function unpackCar(c,a){if(!Array.isArray(a))return;const n=a.map(Number);[c.x,c.y,c.vx,c.vy,c.dir,c.tilt,c.nitro]=n;c.boost=!!n[7];c.wr=n[8];c.spin=n[9]}
 function onNet(d){if(!d||typeof d!=='object')return;
   if(NET.role==='host'){
-    if(d.t==='hello'){NET.gn=cleanName(d.n,'Jugador 2');NET.gl=cleanLook(d.l);NET.on=true;status('¡Tu amigo entró!');hostStart()}
+    if(d.t==='hello'){NET.gn=NET.fname||cleanName(d.n,'Jugador 2');NET.gl=cleanLook(d.l);NET.on=true;status('¡Tu amigo entró!');hostStart()}
     else if(d.t==='i'&&Array.isArray(d.i)){NET.rin={l:!!d.i[0],r:!!d.i[1],j:!!d.i[2],n:!!d.i[3]}}
     else if(d.t==='again'&&NET.on)hostStart();
   }else{
     if(d.t==='start'&&d.o){NET.on=true;$('end').classList.remove('on');startMatch({hl:cleanLook(d.o.hl),gl:cleanLook(d.o.gl),hn:cleanName(d.o.hn,'Jugador 1'),gn:cleanName(d.o.gn,'Jugador 2')})}
-    else if(!NET.on||!P){if(d.t==='full')status('Esa sala ya está llena.')}
+    else if(!NET.on||!P){if(d.t==='full')status('Esa sala ya está llena.');else if(d.t==='nofriend')status('Ese amigo todavía no te agregó. Pedile que ponga tu código de amigo.');else if(d.t==='busy')status('Tu amigo está jugando o no tiene abierta la pantalla de Amigos.')}
     else if(d.t==='s'){unpackCar(P,d.p);unpackCar(AI,d.a);if(Array.isArray(d.b)){const b=d.b.map(Number);[ball.x,ball.y,ball.vx,ball.vy,ball.rot]=b}if(Array.isArray(d.pd))pads.forEach((q,i)=>q.t=d.pd[i]?1:0)}
     else if(d.t==='say'){const h=String(d.h).slice(0,30);sayText(h,+d.d||1);snd(h==='¡YA!'?880:440,.15,'square',.05)}
     else if(d.t==='goal'){scored(d.who===1?1:2);M.s1=+d.s1||0;M.s2=+d.s2||0;$('s1').textContent=M.s1;$('s2').textContent=M.s2}
@@ -908,6 +991,40 @@ function guestTick(dt){
   if(M.hint>0){M.hint-=dt;if(M.hint<=0)$('keys').style.opacity=0}
 }
 $('onBack').onclick=()=>{netReset();show('menu')};
+/* ---------- amigos ---------- */
+const FPFX='cochesflipantes-amigo-',FR={peer:null};
+const findFriend=code=>S.friends.find(f=>f.code===code);
+function renderFriends(){$('friendCode').textContent=S.myCode;const l=$('fList');l.textContent='';
+  if(!S.friends.length){const p=document.createElement('p');p.className='small';p.textContent='Todavía no agregaste amigos.';l.append(p);return}
+  for(const f of S.friends){const d=document.createElement('div');d.className='fr';const b=document.createElement('b');b.textContent=f.name;const k=document.createElement('code');k.textContent=f.code;
+    const go=document.createElement('button');go.className='btn2 blue';go.textContent='Desafiar';go.onclick=()=>challenge(f);
+    const rm=document.createElement('button');rm.className='btn2 red';rm.textContent='Quitar';rm.onclick=()=>{S.friends=S.friends.filter(x=>x!==f);save();renderFriends()};
+    d.append(b,k,go,rm);l.append(d)}}
+$('fCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('bAddF').click()});
+$('bAddF').onclick=()=>{initAudio();const name=cleanName($('fName').value,''),code=$('fCode').value.trim().toUpperCase();
+  if(!name){status('Escribí el nombre de tu amigo.');return}
+  if(!/^[A-Z]{6}$/.test(code)){status('El código de amigo tiene 6 letras.');return}
+  if(code===S.myCode){status('¡Ese es tu propio código!');return}
+  if(findFriend(code)){status('Ya tenés a ese amigo.');return}
+  if(S.friends.length>=20){status('Ya tenés 20 amigos, quitá alguno primero.');return}
+  S.friends.push({name,code});save();$('fName').value='';$('fCode').value='';renderFriends();status(`¡Listo! Agregaste a ${name}. Él también tiene que agregarte con tu código.`);snd(880,.1,'triangle')};
+function frStop(){try{FR.peer&&FR.peer.destroy()}catch(e){}FR.peer=null}
+function frListen(){if(FR.peer||/claude/.test(location.hostname))return;loadPeer(()=>{if(FR.peer||cur!=='online')return;
+  let peer;try{peer=new Peer(FPFX+S.myCode)}catch(e){return}FR.peer=peer;
+  peer.on('error',e=>{if(e.type==='unavailable-id'){status('Tenés el juego abierto en otra pestaña: los desafíos llegan allá.');frStop()}});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('connection',c=>{const from=c.metadata&&String(c.metadata.from||''),f=findFriend(from);
+    if(!f||NET.conn||cur!=='online'){c.on('open',()=>{c.send({t:f?'busy':'nofriend'});setTimeout(()=>c.close(),400)});return}
+    NET.conn=c;NET.role='host';NET.fname=f.name;status(`¡${f.name} te desafió! Ya empieza...`);
+    c.on('data',onNet);c.on('close',netLost);c.on('error',netLost)});
+})}
+function challenge(f){initAudio();if(/claude/.test(location.hostname)){onlineHint();return}
+  netReset();$('myCode').textContent='';status(`Llamando a ${f.name}...`);loadPeer(()=>{
+  let peer;try{peer=new Peer()}catch(e){status('Este navegador no deja jugar online.');return}
+  NET.peer=peer;NET.role='guest';
+  peer.on('open',()=>{const c=peer.connect(FPFX+f.code,{reliable:true,metadata:{from:S.myCode}});NET.conn=c;
+    c.on('open',()=>{c.send({t:'hello',n:S.name||'Jugador 2',l:look()})});c.on('data',onNet);c.on('close',()=>{if(NET.on)netLost();else if(NET.role){const r=NET.role;netReset();if(!/agreg|ocupad/.test($('netStatus').textContent))status('No se pudo conectar.')}})});
+  peer.on('error',e=>{status(e.type==='peer-unavailable'?`${f.name} no está conectado. Tiene que abrir "Amigos" en su juego.`:'Error de conexión ('+e.type+').')})})}
 $('bHost').onclick=()=>{initAudio();netReset();$('myCode').textContent='';status('Creando sala...');loadPeer(()=>{
   const code=genCode();let peer;try{peer=new Peer(PFX+code)}catch(e){status('Este navegador no deja jugar online.');return}
   NET.peer=peer;NET.role='host';
