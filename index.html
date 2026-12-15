@@ -259,6 +259,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <div class="top"><button class="back" id="onBack">◀ Volver</button><h2>Online y amigos</h2></div>
   <div class="help">
     <button class="big green" id="bMatch">🔎 Buscar partida</button>
+    <div class="row" id="mmBox" style="display:none;margin-top:8px"><button class="btn2 red" id="mmCancel">Cancelar</button><button class="btn2 blue" id="mmBot">Jugar contra bot</button></div>
     <p class="small" style="text-align:center">Busca entre tus amigos conectados. Si no hay ninguno, jugás contra un bot de tu nivel. Nunca te junta con desconocidos.</p>
     <h3>Tus amigos</h3>
     <p>Tu código de amigo es:</p>
@@ -1068,7 +1069,7 @@ function onNet(d){if(!d||typeof d!=='object')return;
     else if(d.t==='i'&&Array.isArray(d.i)){NET.rin={l:!!d.i[0],r:!!d.i[1],j:!!d.i[2],n:!!d.i[3]}}
     else if(d.t==='again'&&NET.on)hostStart();
   }else{
-    if(d.t==='start'&&d.o){NET.on=true;MM.on=false;clearTimeout(MM.tm);$('end').classList.remove('on');startMatch({hl:cleanLook(d.o.hl),gl:cleanLook(d.o.gl),hn:cleanName(d.o.hn,'Jugador 1'),gn:cleanName(d.o.gn,'Jugador 2')})}
+    if(d.t==='start'&&d.o){NET.on=true;mmStop();$('end').classList.remove('on');startMatch({hl:cleanLook(d.o.hl),gl:cleanLook(d.o.gl),hn:cleanName(d.o.hn,'Jugador 1'),gn:cleanName(d.o.gn,'Jugador 2')})}
     else if(!NET.on||!P){if(d.t==='full')status('Esa sala ya está llena.');else if(d.t==='nofriend')status('Ese amigo todavía no te agregó. Pedile que ponga tu código de amigo.');else if(d.t==='busy')status('Tu amigo está jugando o no tiene abierta la pantalla de Amigos.')}
     else if(d.t==='s'){unpackCar(P,d.p);unpackCar(AI,d.a);if(Array.isArray(d.b)){const b=d.b.map(Number);[ball.tx,ball.ty,ball.vx,ball.vy,ball.rot]=b;if(Math.hypot(ball.tx-ball.x,ball.ty-ball.y)>220){ball.x=ball.tx;ball.y=ball.ty}}if(Array.isArray(d.pd))pads.forEach((q,i)=>q.t=d.pd[i]?1:0)}
     else if(d.t==='say'){const h=String(d.h).slice(0,30);sayText(h,+d.d||1);snd(h==='¡YA!'?880:440,.15,'square',.05)}
@@ -1090,7 +1091,7 @@ function guestTick(dt){
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('on')}
   if(M.hint>0){M.hint-=dt;if(M.hint<=0)$('keys').style.opacity=0}
 }
-$('onBack').onclick=()=>{MM.on=false;clearTimeout(MM.tm);netReset();show('menu')};
+$('onBack').onclick=()=>{mmStop();netReset();show('menu')};
 /* ---------- amigos ---------- */
 const FPFX='cochesflipantes-amigo-',FR={peer:null};
 const findFriend=code=>S.friends.find(f=>f.code===code);
@@ -1114,24 +1115,33 @@ function frListen(){if(FR.peer||/claude/.test(location.hostname))return;loadPeer
   peer.on('error',e=>{if(e.type==='unavailable-id'){status('Tenés el juego abierto en otra pestaña: los desafíos llegan allá.');frStop()}});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('connection',c=>{const from=c.metadata&&String(c.metadata.from||''),f=findFriend(from);
+    if(f&&MM.on&&NET.role==='guest'&&!NET.on){mmStop();netReset()}
     if(!f||NET.conn||cur!=='online'){c.on('open',()=>{c.send({t:f?'busy':'nofriend'});setTimeout(()=>c.close(),400)});return}
-    NET.conn=c;NET.role='host';NET.fname=f.name;status(`¡${f.name} te desafió! Ya empieza...`);
+    mmStop();NET.conn=c;NET.role='host';NET.fname=f.name;status(`¡${f.name} te desafió! Ya empieza...`);
     c.on('data',onNet);c.on('close',netLost);c.on('error',netLost)});
 })}
 const MM={on:false,list:[],i:0,tok:0,tm:0};
+function mmUI(){$('mmBox').style.display=MM.on?'flex':'none';$('bMatch').textContent=MM.on?'🔎 Buscando...':'🔎 Buscar partida'}
+function mmStop(){MM.on=false;MM.tok++;clearTimeout(MM.tm);clearInterval(MM.clk);mmUI()}
+const mmTime=()=>{const t=Math.floor((Date.now()-MM.t0)/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function mmFail(tok){if(!MM.on||tok!==MM.tok)return;clearTimeout(MM.tm);MM.i++;netReset();
   if(MM.i<MM.list.length)return mmTry();
-  MM.on=false;const st=S.st||{},r=st.pj?st.pg/st.pj:.4;S.diff=r<.3?0:r<.6?1:r<.85?2:3;S.mode=0;save();updMenu();
-  status('Ningún amigo conectado ahora.');loadThen(()=>{NET.on=false;startMatch()},'¡Rival bot de tu nivel!')}
-function mmTry(){const f=MM.list[MM.i],tok=++MM.tok;status(`🔎 Buscando partida... (${MM.i+1}/${MM.list.length}) ${f.name}`);challenge(f,tok);MM.tm=setTimeout(()=>{if(!NET.on)mmFail(tok)},6000)}
-$('bMatch').onclick=()=>{initAudio();if(MM.on)return;MM.list=S.friends.slice().sort(()=>Math.random()-.5);MM.i=0;MM.on=true;
-  if(!MM.list.length||/claude/.test(location.hostname)){MM.i=MM.list.length;MM.tok++;return mmFail(MM.tok)}mmTry()};
+  MM.i=0;MM.list.sort(()=>Math.random()-.5);const t2=++MM.tok;MM.tm=setTimeout(()=>{if(MM.on&&t2===MM.tok)mmTry()},3000)}
+function mmTry(){const f=MM.list[MM.i],tok=++MM.tok;MM.who=f.name;challenge(f,tok);MM.tm=setTimeout(()=>{if(!NET.on)mmFail(tok)},6000)}
+function mmBot(){mmStop();netReset();const st=S.st||{},r=st.pj?st.pg/st.pj:.4;S.diff=r<.3?0:r<.6?1:r<.85?2:3;S.mode=0;save();updMenu();loadThen(()=>{NET.on=false;startMatch()},'¡Rival bot de tu nivel!')}
+$('mmCancel').onclick=()=>{mmStop();netReset();status('Búsqueda cancelada.')};
+$('mmBot').onclick=mmBot;
+$('bMatch').onclick=()=>{initAudio();if(MM.on)return;
+  if(/claude/.test(location.hostname)){onlineHint();return}
+  if(!S.friends.length){status('Primero agregá a un amigo con su código. Mientras, podés jugar contra un bot.');MM.on=true;MM.list=[];mmUI();clearInterval(MM.clk);return}
+  MM.list=S.friends.slice().sort(()=>Math.random()-.5);MM.i=0;MM.on=true;MM.t0=Date.now();mmUI();
+  clearInterval(MM.clk);MM.clk=setInterval(()=>{if(MM.on&&!NET.on)status(`🔎 Buscando a tus amigos... ${mmTime()}  (probando con ${MM.who||'...'})`)},500);mmTry()};
 function challenge(f,tok){initAudio();if(/claude/.test(location.hostname)){onlineHint();return}
   netReset();$('myCode').textContent='';if(!tok){MM.on=false;status(`Llamando a ${f.name}...`)}loadPeer(()=>{
   let peer;try{peer=new Peer()}catch(e){status('Este navegador no deja jugar online.');return}
   NET.peer=peer;NET.role='guest';
   peer.on('open',()=>{const c=peer.connect(FPFX+f.code,{reliable:true,metadata:{from:S.myCode}});NET.conn=c;
-    c.on('open',()=>{c.send({t:'hello',n:S.name||'Jugador 2',l:look()})});c.on('data',onNet);c.on('close',()=>{if(NET.on)netLost();else if(NET.role){const r=NET.role;netReset();if(tok)mmFail(tok);else if(!/agreg|ocupad/.test($('netStatus').textContent))status('No se pudo conectar.')}})});
+    c.on('open',()=>{c.send({t:'hello',n:S.name||'Jugador 2',l:look()})});c.on('data',onNet);c.on('close',()=>{if(c!==NET.conn)return;if(NET.on)netLost();else if(NET.role){const r=NET.role;netReset();if(tok)mmFail(tok);else if(!/agreg|ocupad/.test($('netStatus').textContent))status('No se pudo conectar.')}})});
   peer.on('error',e=>{if(tok)return mmFail(tok);status(e.type==='peer-unavailable'?`${f.name} no está conectado. Tiene que abrir "Amigos" en su juego.`:'Error de conexión ('+e.type+').')})})}
 $('bHost').onclick=()=>{initAudio();netReset();$('myCode').textContent='';status('Creando sala...');loadPeer(()=>{
   const code=genCode();let peer;try{peer=new Peer(PFX+code)}catch(e){status('Este navegador no deja jugar online.');return}
