@@ -224,6 +224,8 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
     <p>Cada partido te da XP. Con XP subís de nivel y reclamás premios: monedas, colores, diseños y ¡un Ovni! Es gratis, todo se gana jugando.</p>
     <h3>Doble salto</h3>
     <p>Saltá y, en el aire, volvé a tocar saltar: ¡tu auto da una vuelta para adelante y sale disparado! Sirve para pegarle fuerte a la pelota.</p>
+    <h3>Premios extra</h3>
+    <p>Si metés un gol con el auto en el aire es un <b>GOL AÉREO</b> y ganás 25 monedas más. Si le pegás muy fuerte, la pelota se prende fuego: ¡TIRAZO! Y cada día que jugás hay un regalo de 50 monedas.</p>
     <h3>Truco para volar</h3>
     <p>Saltá y, en el aire, mantené apretado el nitro. ¡Tu auto sale volando! Así podés pegarle a la pelota cuando está alta.</p>
     <h3>Nitro gratis</h3>
@@ -238,6 +240,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <div id="passTop"><div id="passLv"></div><div class="bar"><i id="passBar"></i></div><div id="passTxt"></div>
   <p class="small" style="margin:6px 0 0">Ganás puntos (XP) en cada partido: por jugar, por cada gol y por ganar. Es gratis: todo se gana jugando, sin plata de verdad.</p></div>
   <div class="grid" id="passGrid"></div>
+  <div class="help" style="margin-top:14px"><h3>Tus estadísticas</h3><div id="stats" class="grid" style="width:100%"></div></div>
 </section>
 
 <section id="online" class="screen">
@@ -278,6 +281,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <button class="tb" id="tn2">Nitro</button>
 </section>
 
+<div class="over" id="gift"><div class="card"><h2>¡Regalo del día!</h2><p>🎁 Volviste a jugar: tomá <b>50 monedas</b> gratis.</p><p style="font-size:15px;opacity:.8">Volvé mañana para otro regalo.</p><button class="big" id="bGift">¡Gracias!</button></div></div>
 <div class="over" id="pause"><div class="card">
   <h2>Pausa</h2>
   <button class="big" id="bResume">Seguir</button>
@@ -475,7 +479,7 @@ function renderPass(){
   $('passLv').textContent=lv>=PASS.length?'¡Pase completo!':'Nivel '+lv+' de '+PASS.length;
   $('passBar').style.width=(lv>=PASS.length?100:inLv/XPLV*100)+'%';
   $('passTxt').textContent=lv>=PASS.length?'¡Sos un crack! Ganaste todos los premios.':`${inLv} / ${XPLV} XP para el nivel ${lv+1}`;
-  const g=$('passGrid');
+  renderStats();const g=$('passGrid');
   g.innerHTML=PASS.map((r,i)=>{const n=i+1,done=S.claimed.includes(n),can=!done&&lv>=n;
     const vis=(r.b||r.d||r.col)?'<canvas width="240" height="132"></canvas>':`<div class="ic"><span class="coin"></span>${r.m}</div>`;
     return `<div class="pt${done?' done':can?' can':lv<n?' lock':''}" data-n="${n}"><span class="lv">Nivel ${n}</span>${vis}<span>${rewardName(r)}</span>${done?'<small>¡Ya es tuyo!</small>':can?'<button>Reclamar</button>':'<small>Bloqueado</small>'}</div>`}).join('');
@@ -483,6 +487,8 @@ function renderPass(){
     if(cv){const L=look();if(r.col)L.color=r.col;if(r.b)L.body=r.b;if(r.d)L.decal=r.d;const c=cv.getContext('2d');c.scale(2,2);drawCar(c,60,40,.95,L,1,0)}
     const b=el.querySelector('button');if(b)b.onclick=()=>claimPass(n)});
 }
+function renderStats(){const st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{});
+  $('stats').innerHTML=[['Partidos',st.pj],['Victorias',st.pg],['Goles',st.goles],['Goles aéreos',st.aereos],['Racha actual',st.racha],['Mejor racha',st.mejor]].map(([n,v])=>`<div class="pt"><span class="lv">${n}</span><div class="ic">${v}</div></div>`).join('')}
 function claimPass(n){const r=PASS[n-1];if(!r||S.claimed.includes(n)||passLv()<n)return;
   S.claimed.push(n);if(r.m)S.coins+=r.m;for(const id of [r.col,r.b,r.d])if(id&&!S.owned.includes(id))S.owned.push(id);
   save();updCoins();renderPass();snd(880,.12,'triangle');setTimeout(()=>snd(1320,.15,'triangle'),110)}
@@ -538,7 +544,7 @@ function startMatch(o){
   P=newCar(380,1,o?o.hl:look());AI=newCar(W-380,-1,o?o.gl:rivalLook());
   ball={x:W/2,y:300,vx:0,vy:0,rot:0};
   pads=[{x:240},{x:W/2-260},{x:W/2+260},{x:W-240}].map(p=>({x:p.x,y:FLOOR-14,t:0}));
-  M={state:'count',t:120,s1:0,s2:0,cd:3.5,golden:false,gt:0,shake:0,hint:9};
+  M={state:'count',t:120,s1:0,s2:0,cd:3.5,golden:false,gt:0,shake:0,hint:9,air:0,tz:0};
   parts=[];buildBg();try{build3D()}catch(e){G3=null}
   const tc=(id,c)=>{$(id).style.background=c;$(id).style.color=light(c)?'#111':'#fff'};
   tc('s1',P.L.color);tc('s2',AI.L.color);
@@ -678,11 +684,13 @@ function hitBall(c){
     const j=-(1.5)*vn/(1/2.5+1/8);
     ball.vx+=j*nx/2.5;ball.vy+=j*ny/2.5;c.vx-=j*nx/30;c.vy-=j*ny/30;
     const k=90+Math.hypot(c.vx,c.vy)*.25;ball.vx+=nx*k;ball.vy+=ny*k-50;
-    const pw=Math.hypot(ball.vx,ball.vy);
+    const pw=Math.hypot(ball.vx,ball.vy);M.lastHit=c;M.hitAir=!c.ground&&c.y<FLOOR-CHH-40;
+    if(pw>1150&&!(M.tz>0)){M.tz=1.2;pop(ball.x,ball.y-70,'¡TIRAZO!','#ff8a00')}
     if(pw>500){burst(ball.x-nx*BR,ball.y-ny*BR,8,['#fff','#ffd21f'],250,.35,4);snd(180+pw*.1,.08,'square',.05)}
     else snd(220,.05,'triangle',.04);
   }
 }
+function fireTrail(dt){if(M.tz>0)M.tz-=dt;const v=Math.hypot(ball.vx,ball.vy);if(v>950&&Math.random()<.8){const a=Math.random()*6.283;parts.push({x:ball.x+Math.cos(a)*BR*.6,y:ball.y+Math.sin(a)*BR*.6,vx:-ball.vx*.15+Math.random()*40-20,vy:-ball.vy*.15-40,life:.4,max:.4,col:['#ffd21f','#ff8a00','#e63946'][Math.random()*3|0],size:9,g:0})}}
 function carCar(a,b){
   const dx=b.x-a.x,dy=(b.y-a.y)*1.7,d=Math.hypot(dx,dy);if(d>=90||d<1e-6)return;
   const nx=dx/d,ny=dy/d/1.7,nl=Math.hypot(nx,ny),ux=nx/nl,uy=ny/nl,ov=(90-d)/2;
@@ -746,6 +754,7 @@ function step(dt){
     if(ball.x-BR<0){ball.x=BR;ball.vx=Math.abs(ball.vx)*.6}if(ball.x+BR>W){ball.x=W-BR;ball.vx=-Math.abs(ball.vx)*.6}
     for(const R of walls)if(circleRect(ball,BR,R,.55)&&Math.hypot(ball.vx,ball.vy)>300)snd(150,.05,'square',.03);
     hitBall(P);hitBall(AI);
+    fireTrail(1/120);
     const v=Math.hypot(ball.vx,ball.vy);if(v>1400){ball.vx*=1400/v;ball.vy*=1400/v}
     ball.rot+=ball.vx*dt/BR;
   }
@@ -764,7 +773,9 @@ function step(dt){
 function scored(who){
   M.state='goal';M.gt=2.6;M.shake=.5;
   M.gt=3;M.gwho=who;
-  $('gtitle').textContent=(who===1||S.mode!==0||NET.on)?'¡GOOOL!':'Gol rival';
+  const aer=M.lastHit===(who===1?P:AI)&&M.hitAir;
+  $('gtitle').textContent=aer?'¡GOL AÉREO!':(who===1||S.mode!==0||NET.on)?'¡GOOOL!':'Gol rival';
+  if(aer&&who===1&&!(NET.on&&NET.role==='guest'))M.air++;M.lastHit=null;
   $('gname').textContent=M.names[who-1];paintName($('gname'),M.names[who-1],'#fff');
   $('gcard').classList.add('on');
   setTimeout(()=>botSay(who===1?pick(['¡Nooo! ¡Qué golazo!','¡Fue suerte!','¡Bien ahí!']):pick(['¡GOOOL! Jaja','¡Tomá!','¡Te la metí!'])),1200);
@@ -780,10 +791,12 @@ function endMatch(){
   if(NET.on&&NET.role==='host')net({t:'end',s1:M.s1,s2:M.s2});
   const g2=NET.on&&NET.role==='guest',mine=g2?M.s2:M.s1,win=g2?M.s2>M.s1:M.s1>M.s2,earn=20+mine*15+(win?60:0);
   const lv0=passLv(),xp=30+mine*20+(win?50:0);S.xp+=xp;
-  S.coins+=earn;save();
+  const airB=(M.air||0)*25;S.coins+=earn+airB;
+  const st=S.st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{});st.pj++;st.goles+=mine;st.aereos+=(M.air||0);if(win){st.pg++;st.racha++;st.mejor=Math.max(st.mejor,st.racha)}else st.racha=0;
+  save();
   if(NET.on)$('endT').textContent=win?'¡Ganaste!':`¡Ganó ${M.names[g2?0:1]}!`;else $('endT').textContent=S.mode===1?(win?`¡Ganó ${S.name||'Jugador 1'}!`:'¡Ganó Jugador 2!'):(win?'¡Ganaste!':'¡Casi!');
   $('endS').textContent=`${M.names[0]} ${M.s1} - ${M.s2} ${M.names[1]}`;
-  const lv1=passLv();$('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn} monedas · +${xp} XP del Pase`+(lv1>lv0?`<br>¡Subiste al nivel ${lv1} del Pase Flipante! Andá a reclamar tu premio.`:'');
+  const lv1=passLv();$('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn+airB} monedas · +${xp} XP del Pase`+(airB?`<br>Incluye +${airB} por goles aéreos ✈️`:'')+(st.racha>=2?`<br>🔥 ¡Racha de ${st.racha} victorias!`:'')+``+(lv1>lv0?`<br>¡Subiste al nivel ${lv1} del Pase Flipante! Andá a reclamar tu premio.`:'');
   $('end').classList.add('on');
   if(win)[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'square',.06),i*120));
 }
@@ -1040,6 +1053,7 @@ function guestTick(dt){
   for(const c of [P,AI]){if(c.tx===undefined){c.x+=c.vx*dt;c.y=Math.min(FLOOR-CHH,c.y+c.vy*dt)}else smoothTo(c,dt,FLOOR-CHH);if(c.say){c.say.t-=dt;if(c.say.t<=0)c.say=null}
     if(c.boost&&Math.random()<.4)parts.push({x:c.x-c.dir*52,y:c.y-2,vx:-c.dir*200,vy:Math.random()*60-30,life:.35,max:.35,col:Math.random()<.5?'#ff8a00':'#ffd21f',size:7,g:0})}
   if(ball.tx===undefined){ball.x+=ball.vx*dt;ball.y=Math.min(FLOOR-BR,ball.y+ball.vy*dt)}else smoothTo(ball,dt,FLOOR-BR);
+  fireTrail(dt);
   if(M.state==='goal'){M.gt-=dt;if(M.gt<=0){$('gcard').classList.remove('on');M.state='play'}}
   for(const q of parts){q.life-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}
   parts=parts.filter(q=>q.life>0);
@@ -1117,6 +1131,7 @@ function loop(now){
  const m=$('menu');for(let i=0;i<26;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}%;background:${pap[i%6]};animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;m.prepend(d)}
  for(let i=0;i<6;i++){const d=document.createElement('i');d.className='cl';d.style.cssText=`top:${4+i*9}vh;--s:${(.5+Math.random()*.7).toFixed(2)};animation-duration:${30+Math.random()*30}s;animation-delay:${-Math.random()*50}s`;m.prepend(d)}}
 updMenu();updCoins();
+{const d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(S.lastGift!==today){$('gift').classList.add('on');$('bGift').onclick=()=>{initAudio();S.lastGift=today;S.coins+=50;save();updCoins();$('gift').classList.remove('on');snd(880,.12,'triangle');setTimeout(()=>snd(1320,.15,'triangle'),110)}}}
 requestAnimationFrame(loop);
 }
 </script>
