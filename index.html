@@ -125,6 +125,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 #myCode{font:400 clamp(48px,12vw,80px)/1 Bungee,Impact,sans-serif;color:var(--yel);letter-spacing:8px;margin:12px 0;text-align:center;min-height:1em}
 #codeIn{text-transform:uppercase;font-size:26px;letter-spacing:6px;width:180px}
 #netStatus{font-weight:900;color:#fde68a;min-height:1.4em}
+#adminForm .btn2{min-height:48px}
 #adminTag{display:none;margin-top:8px;background:linear-gradient(90deg,#ffd21f,#ff7a1a);color:#1a1a1a;font-weight:900;padding:6px 14px;border-radius:99px;text-align:center}
 .big.purple{background:#8b5cf6;color:#fff;box-shadow:0 6px 0 #5b21b6}
 .btns .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns .duo .big{font-size:20px;padding:14px 8px}
@@ -175,6 +176,8 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <div class="lbl">Tu nombre</div>
   <input class="nm" id="nameIn" maxlength="12" autocomplete="off" spellcheck="false">
   <div id="adminTag">👑 ADMIN: todo desbloqueado y monedas infinitas</div>
+  <form id="adminForm" class="row" style="display:none;margin-top:8px"><input class="nm" id="adminPw" type="password" autocomplete="off" placeholder="Contraseña de admin" style="width:200px"><button class="btn2">Entrar</button></form>
+  <div id="adminMsg" style="font-weight:900;text-align:center"></div>
   <div class="lbl">Modo</div>
   <div class="row" id="modeRow"><button class="seg" data-m="0">Contra la compu</button><button class="seg" data-m="1">2 jugadores</button><button class="seg" data-m="2">Online</button></div>
   <div class="lbl">Rival</div>
@@ -218,6 +221,8 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
     <p>En <b>Amigos</b> tenés tu código de 6 letras. Pasáselo a alguien que conozcas y agregá el suyo. Cuando los dos se agregaron y tienen abierta esa pantalla, tocá <b>Desafiar</b>.</p>
     <h3>Pase Flipante</h3>
     <p>Cada partido te da XP. Con XP subís de nivel y reclamás premios: monedas, colores, diseños y ¡un Ovni! Es gratis, todo se gana jugando.</p>
+    <h3>Doble salto</h3>
+    <p>Saltá y, en el aire, volvé a tocar saltar: ¡tu auto da una vuelta para adelante y sale disparado! Sirve para pegarle fuerte a la pelota.</p>
     <h3>Truco para volar</h3>
     <p>Saltá y, en el aire, mantené apretado el nitro. ¡Tu auto sale volando! Así podés pegarle a la pelota cuando está alta.</p>
     <h3>Nitro gratis</h3>
@@ -311,8 +316,11 @@ if(!/^[A-Z]{6}$/.test(S.myCode||'')){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';S.myCode
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const VIP={taotito:'#ffd21f',valenchu:'#a855f7'};
 const vipCol=n=>VIP[String(n||'').trim().toLowerCase()]||'';
-const isAdmin=()=>!!vipCol(S.name);
-function paintName(el,n,def){const c=vipCol(n);el.style.color=c||def||'';el.style.fontWeight=c?'900':'';el.style.textShadow=c?'0 2px 0 #0a1230':''}
+const ADMH='7748d2b8600a82ba7a004e650ba061baf298cd873105105bfee48830f3b0bbf0';
+const vipKey=()=>String(S.name||'').trim().toLowerCase();
+const isAdmin=()=>!!vipCol(S.name)&&Array.isArray(S.adminOk)&&S.adminOk.includes(vipKey());
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function paintName(el,n,def){const c=(n===S.name&&!isAdmin())?'':vipCol(n);el.style.color=c||def||'';el.style.fontWeight=c?'900':'';el.style.textShadow=c?'0 2px 0 #0a1230':''}
 const look=()=>({color:S.color,body:S.body,decal:S.decal});
 
 /* ---------- sound ---------- */
@@ -418,12 +426,14 @@ function drawBall(c,x,y,r,rot){
 /* ---------- screens ---------- */
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('coinBox').style.display=id==='game'?'none':'flex';cur=id;if(id==='shop')renderShop();if(id==='pass')renderPass();if(id==='online'){renderFriends();frListen()}else if(id!=='game')frStop();updCoins()}
 let cur='menu';
-function updCoins(){const ni=$('nameIn');if(ni)paintName(ni,S.name);$('coinN').textContent=isAdmin()?'∞':S.coins;$('adminTag').style.display=isAdmin()?'block':'none'}
+function updCoins(){const ni=$('nameIn');if(ni)paintName(ni,S.name);$('coinN').textContent=isAdmin()?'∞':S.coins;$('adminTag').style.display=isAdmin()?'block':'none';$('adminForm').style.display=vipCol(S.name)&&!isAdmin()?'flex':'none';if(!vipCol(S.name))$('adminMsg').textContent=''}
 function updMenu(){for(const b of document.querySelectorAll('#modeRow .seg'))b.classList.toggle('on',+b.dataset.m===S.mode);for(const b of document.querySelectorAll('#diffRow .seg'))b.classList.toggle('on',+b.dataset.d===S.diff);$('bSnd').textContent=S.snd?'Sí':'No';$('bSnd').classList.toggle('on',S.snd)}
 document.querySelectorAll('#modeRow .seg').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;save();updMenu();initAudio();snd(660,.08)});
 document.querySelectorAll('#diffRow .seg').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();updMenu();initAudio();snd(660,.08)});
 const nameIn=$('nameIn');nameIn.value=S.name;nameIn.oninput=()=>{S.name=nameIn.value.trim().slice(0,12);save();updCoins()};
 nameIn.addEventListener('keydown',e=>{if(e.key==='Enter')nameIn.blur()});
+$('adminForm').onsubmit=async e=>{e.preventDefault();const pw=$('adminPw').value.trim().toLowerCase().replace(/\s+/g,' ');let ok=false;try{ok=(await sha(pw))===ADMH}catch(_){}
+  $('adminPw').value='';if(ok){if(!Array.isArray(S.adminOk))S.adminOk=[];S.adminOk.push(vipKey());save();$('adminMsg').textContent='¡Bienvenido, admin!';snd(880,.12,'triangle');setTimeout(()=>snd(1320,.15,'triangle'),110)}else{$('adminMsg').textContent='Contraseña incorrecta';snd(160,.2,'sawtooth')}updCoins()};
 $('bSnd').onclick=()=>{S.snd=!S.snd;save();updMenu();initAudio();snd(660,.08)};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{snd(440,.06);show(b.dataset.go)});
 $('bPlay').onclick=()=>{initAudio();if(S.mode===2){show('online');onlineHint()}else{NET.on=false;startMatch()}};
@@ -634,7 +644,9 @@ function updCar(c,i,dt,sp){
   }else{
     c.vx+=ix*800*dt;
     if(c.boost){c.vx+=(ix||c.dir)*850*dt;c.vy-=2250*dt;if(c.vy<-450)c.vy=-450}
+    if(i.j&&!c.jp&&!c.dj&&c.jt<.25){const d=ix||c.dir;c.dir=d;c.dj=true;c.vx=d*820;c.vy=Math.min(c.vy,-520);c.spin=.01*d;snd(380,.12,'square',.05,300);burst(c.x,c.y+20,10,['#ffffff','#93c5fd'],200,.4,5)}
   }
+  c.jp=!!i.j;
   if(c.boost){c.nitro=Math.max(0,c.nitro-40*dt);if(Math.random()<.5)parts.push({x:c.x-c.dir*52,y:c.y-2,vx:-c.dir*200+Math.random()*60-30,vy:Math.random()*60-30,life:.35,max:.35,col:Math.random()<.5?'#ff8a00':'#ffd21f',size:7,g:0})}
   else c.nitro=Math.min(100,c.nitro+3*dt);
   const lim=c.boost?760:580*sp;
@@ -642,12 +654,12 @@ function updCar(c,i,dt,sp){
   c.vy+=2100*dt;if(c.vy<-850)c.vy=-850;
   c.x+=c.vx*dt;c.y+=c.vy*dt;
   c.ground=false;
-  if(c.y+CHH>=FLOOR){c.y=FLOOR-CHH;if(c.vy>600){burst(c.x,FLOOR,14,['#cbd5e1','#94a3b8'],240,.5,5);snd(70,.15,'triangle',.07);if(c.vy>1000)M.shake=Math.max(M.shake||0,.15)}if(c.vy>0)c.vy=0;c.ground=true}
+  if(c.y+CHH>=FLOOR){c.y=FLOOR-CHH;if(c.vy>600){burst(c.x,FLOOR,14,['#cbd5e1','#94a3b8'],240,.5,5);snd(70,.15,'triangle',.07);if(c.vy>1000)M.shake=Math.max(M.shake||0,.15)}if(c.vy>0)c.vy=0;c.ground=true;c.dj=false}
   if(c.y-CHH<0){c.y=CHH;c.vy=Math.abs(c.vy)*.3}
   if(c.x<32){c.x=32;c.vx=Math.abs(c.vx)*.3}if(c.x>W-32){c.x=W-32;c.vx=-Math.abs(c.vx)*.3}
   for(const R of walls)circleRect(c,32,R,.2);
   const tt=c.ground?0:clamp(c.vy/1000,-.6,.6)*c.dir;c.tilt+=(tt-c.tilt)*Math.min(1,dt*8);
-  if(c.spin>0){c.spin+=dt*12;if(c.spin>6.283){c.spin=0}}
+  if(c.spin){c.spin+=Math.sign(c.spin)*dt*12;if(Math.abs(c.spin)>6.283){c.spin=0}}
   c.wr+=c.vx*dt/13;if(c.say){c.say.t-=dt;if(c.say.t<=0)c.say=null}
   for(const p of pads)if(p.t<=0&&Math.abs(p.x-c.x)<55&&c.y>FLOOR-90){p.t=7;c.nitro=Math.min(100,c.nitro+25);burst(p.x,p.y,14,['#ffd21f','#ff8a00'],220,.5,5);if(c===P){snd(990,.1,'triangle',.05);pop(p.x,p.y-60,'+NITRO')}}
 }
