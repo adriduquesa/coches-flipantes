@@ -62,10 +62,14 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 #nitro i{display:block;font:900 12px Nunito,sans-serif;font-style:normal;color:#fff;opacity:.8;margin-top:3px}
 #nitro.full{box-shadow:0 0 18px 4px #ff8a00}
 #nitro.act{transform:scale(.94);background:#7c2d12}
-.tb{position:absolute;bottom:18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);font:900 30px Nunito,sans-serif;display:none;touch-action:none}
+.tb{position:absolute;bottom:18px;width:104px;height:104px;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);font:900 30px Nunito,sans-serif;display:none;touch-action:none}
 .tb.act{background:rgba(255,255,255,.45)}
-#tl{left:124px}#tr{left:214px}
-#tj{right:18px;width:100px;height:100px;font:400 16px Bungee,Impact,sans-serif;background:rgba(37,99,235,.6)}
+#tl{left:126px}#tr{left:242px}
+#tj{right:18px;width:124px;height:124px;font:400 18px Bungee,Impact,sans-serif;background:rgba(37,99,235,.6)}
+#tn2{right:156px;bottom:24px;width:92px;height:92px;font:400 15px Bungee,Impact,sans-serif;background:rgba(255,138,0,.55);color:#fff}
+#tn2.act{background:rgba(255,138,0,.9)}
+.touchy #nitro{width:104px;height:104px}
+#game button{-webkit-user-select:none;-webkit-touch-callout:none}
 .touchy .tb{display:block}
 .touchy #nitro i{display:none}
 #msg{position:absolute;left:0;right:0;top:32%;text-align:center;font:400 clamp(44px,11vw,120px)/1 Bungee,Impact,sans-serif;color:var(--yel);text-shadow:0 6px 0 #c2410c,0 0 30px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .2s}
@@ -265,6 +269,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <button class="tb" id="tl" aria-label="Izquierda">◀</button>
   <button class="tb" id="tr" aria-label="Derecha">▶</button>
   <button class="tb" id="tj">Saltar</button>
+  <button class="tb" id="tn2">Nitro</button>
 </section>
 
 <div class="over" id="pause"><div class="card">
@@ -547,10 +552,21 @@ const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Sp
 addEventListener('keydown',e=>{if(cur!=='game')return;if(e.target&&e.target.id==='chatIn'){if(e.key==='Escape')closeChat();return}if((e.key==='Enter'||e.code==='KeyT')&&!M.paused&&M.state!=='end'){e.preventDefault();openChat();return}if(S.mode===1){const k2=KM2[e.code],k1=KMP1[e.code];if(k2){inp2[k2]=true;e.preventDefault()}else if(k1){inp[k1]=true;e.preventDefault()}}else{const k=KM[e.code];if(k){inp[k]=true;e.preventDefault()}}if(e.code==='Escape'||e.code==='KeyP')togglePause()});
 addEventListener('keyup',e=>{if(S.mode===1){const k2=KM2[e.code],k1=KMP1[e.code];if(k2)inp2[k2]=false;if(k1)inp[k1]=false}else{const k=KM[e.code];if(k)inp[k]=false}});
 addEventListener('blur',()=>{for(const k in inp){inp[k]=false;inp2[k]=false}});
-function hold(id,k){const el=$(id);
-  const on=e=>{e.preventDefault();inp[k]=true;el.classList.add('act');try{el.setPointerCapture(e.pointerId)}catch(_){} },off=e=>{inp[k]=false;el.classList.remove('act')};
-  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);el.addEventListener('contextmenu',e=>e.preventDefault())}
-hold('tl','l');hold('tr','r');hold('tj','j');hold('nitro','n');
+/* touch: each finger is tracked; sliding a finger from one button to another works */
+const TB={tl:'l',tr:'r',tj:'j',nitro:'n',tn2:'n'},PTR=new Map();let TS={l:false,r:false,j:false,n:false};
+function hitCtl(x,y){let best=null,bd=1e9;for(const id in TB){const r=$(id).getBoundingClientRect();if(!r.width)continue;const pad=18;
+  if(x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad){const d=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2);if(d<bd){bd=d;best=id}}}return best}
+function syncTouch(){const on=new Set(PTR.values()),nt={l:false,r:false,j:false,n:false};for(const id of on)if(id)nt[TB[id]]=true;
+  if(nt.l&&nt.r){nt.l=nt.r=false;const last=[...PTR.values()].reverse().find(v=>v==='tl'||v==='tr');nt[TB[last]]=true}
+  for(const k in nt)if(nt[k]!==TS[k])inp[k]=nt[k];TS=nt;for(const id in TB)$(id).classList.toggle('act',on.has(id))}
+const gameEl=$('game');
+gameEl.addEventListener('pointerdown',e=>{const id=hitCtl(e.clientX,e.clientY);if(!id)return;e.preventDefault();markTouch();PTR.set(e.pointerId,id);syncTouch()});
+gameEl.addEventListener('pointermove',e=>{if(!PTR.has(e.pointerId))return;e.preventDefault();const id=hitCtl(e.clientX,e.clientY);if(id!==PTR.get(e.pointerId)){PTR.set(e.pointerId,id);syncTouch()}});
+const ptrUp=e=>{if(PTR.delete(e.pointerId))syncTouch()};
+gameEl.addEventListener('pointerup',ptrUp);gameEl.addEventListener('pointercancel',ptrUp);gameEl.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')ptrUp(e)});
+gameEl.addEventListener('contextmenu',e=>e.preventDefault());
+gameEl.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('.tb,#nitro'))e.preventDefault()},{passive:false});
+addEventListener('blur',()=>{PTR.clear();syncTouch()});
 function markTouch(){document.body.classList.add('touchy')}
 if(matchMedia('(pointer:coarse)').matches)markTouch();
 addEventListener('touchstart',markTouch,{passive:true});
