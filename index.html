@@ -364,7 +364,8 @@ const ADMCOL='#00e5ff';
 const ALLCOLORS=COLORS.concat(PASS_COLORS.map(x=>x.c),[ADMCOL]);
 const XPLV=150,PASS=[{m:50},{col:'#d4af37'},{m:75},{d:'arcoiris'},{m:100},{col:'#c0c7d1'},{d:'cuadros'},{m:120},{col:'#39ff14'},{b:'ovni'},{m:150},{m:150},{m:175},{d:'galaxia'},{m:200},{m:200},{m:250},{m:250},{m:300},{m:500,d:'corona'}];
 const passLvOf=id=>PASS.findIndex(r=>r.b===id||r.d===id||r.col===id)+1;
-const KEY='cochesFlipantes1';
+const PERF=(location.search.match(/[?&]perfil=(\w{1,8})/)||[])[1];
+const KEY='cochesFlipantes1'+(PERF?'_'+PERF:'');
 let S={coins:150,color:'#1d7cf2',body:'bolido',decal:'rayas',owned:['bolido','nada','rayas'],diff:1,snd:true,name:'OWNER1*',mode:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')S=Object.assign(S,s)}catch(e){}
 if(!Array.isArray(S.friends))S.friends=[];if(!Array.isArray(S.claimed))S.claimed=[];S.xp=+S.xp||0;
@@ -482,7 +483,7 @@ function drawBall(c,x,y,r,rot){
 }
 
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('coinBox').style.display=id==='game'?'none':'flex';cur=id;if(id==='shop')renderShop();if(id==='pass')renderPass();if(id==='tour')renderTour();if(id==='online'){renderFriends();frListen()}else if(id!=='game')frStop();updCoins()}
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('coinBox').style.display=id==='game'?'none':'flex';cur=id;if(id==='shop')renderShop();if(id==='pass')renderPass();if(id==='tour')renderTour();if(id==='online'){renderFriends();frListen()}updCoins()}
 let cur='menu';
 function updCoins(){const ni=$('nameIn');if(ni)paintName(ni,S.name);if(!isAdmin()&&S.color===ADMCOL){S.color='#1d7cf2';save()}$('coinN').textContent=S.coins;$('adminTag').style.display=isAdmin()?'block':'none';$('adminForm').style.display=vipCol(S.name)&&!isAdmin()?'flex':'none';if(!vipCol(S.name))$('adminMsg').textContent=''}
 function updMenu(){for(const b of document.querySelectorAll('#modeRow .seg'))b.classList.toggle('on',+b.dataset.m===S.mode);for(const b of document.querySelectorAll('#diffRow .seg'))b.classList.toggle('on',+b.dataset.d===S.diff);$('bSnd').textContent=S.snd?'Sí':'No';$('bSnd').classList.toggle('on',S.snd)}
@@ -1197,15 +1198,18 @@ $('bAddF').onclick=()=>{initAudio();const name=cleanName($('fName').value,''),co
   if(S.friends.length>=20){status('Ya tenés 20 amigos, quitá alguno primero.');return}
   S.friends.push({name,code});save();$('fName').value='';$('fCode').value='';renderFriends();status(`¡Listo! Agregaste a ${name}. Él también tiene que agregarte con tu código.`);snd(880,.1,'triangle')};
 function frStop(){try{FR.peer&&FR.peer.destroy()}catch(e){}FR.peer=null}
-function frListen(){if(FR.peer||/claude/.test(location.hostname))return;loadPeer(()=>{if(FR.peer||cur!=='online')return;
+function frListen(){if((FR.peer&&!FR.peer.destroyed)||/claude/.test(location.hostname))return;clearTimeout(FR.rt);loadPeer(()=>{if(FR.peer&&!FR.peer.destroyed)return;
   let peer;try{peer=new Peer(FPFX+S.myCode)}catch(e){return}FR.peer=peer;
-  peer.on('error',e=>{if(e.type==='unavailable-id'){status('Tenés el juego abierto en otra pestaña: los desafíos llegan allá.');frStop()}});
-  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('open',()=>{FR.tries=0});
+  peer.on('error',e=>{if(['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type)){frStop();FR.tries=(FR.tries||0)+1;
+    if(FR.tries===6&&e.type==='unavailable-id')status('¿Tenés el juego abierto en otra pestaña? Cerrala para recibir desafíos.');
+    FR.rt=setTimeout(frListen,Math.min(10000,1500*FR.tries))}});
+  peer.on('disconnected',()=>{setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1000)});
   peer.on('connection',c=>{const from=c.metadata&&String(c.metadata.from||''),f=findFriend(from);
-    if(f&&MM.on&&NET.role==='guest'&&!NET.on){mmStop();netReset()}
+    if(f&&cur==='online'&&!NET.on){mmStop();netReset()}
     if(!f||NET.conn||cur!=='online'){c.on('open',()=>{c.send({t:f?'busy':'nofriend'});setTimeout(()=>c.close(),400)});return}
     mmStop();NET.conn=c;NET.role='host';NET.fname=f.name;status(`¡${f.name} te desafió! Ya empieza...`);
-    c.on('data',onNet);c.on('close',netLost);c.on('error',netLost)});
+    c.on('data',onNet);c.on('close',()=>{if(c===NET.conn)netLost()});c.on('error',()=>{if(c===NET.conn)netLost()})});
 })}
 const MM={on:false,list:[],i:0,tok:0,tm:0};
 function mmUI(){$('mmBox').style.display=MM.on?'flex':'none';$('bMatch').textContent=MM.on?'🔎 Buscando...':'🔎 Buscar partida'}
@@ -1236,7 +1240,7 @@ $('bHost').onclick=()=>{initAudio();netReset();$('myCode').textContent='';status
   peer.on('open',()=>{$('myCode').textContent=code;status('Pasale este código a tu amigo y esperá que entre.')});
   peer.on('error',e=>{if(e.type==='unavailable-id')$('bHost').click();else status('Error de conexión ('+e.type+').')});
   peer.on('connection',c=>{if(NET.conn){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});return}
-    NET.conn=c;c.on('data',onNet);c.on('close',netLost);c.on('error',netLost)});
+    NET.conn=c;c.on('data',onNet);c.on('close',()=>{if(c===NET.conn)netLost()});c.on('error',()=>{if(c===NET.conn)netLost()})});
 })};
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()});
 $('bJoin').onclick=()=>{initAudio();const code=$('codeIn').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code)){status('El código tiene 4 letras.');return}
