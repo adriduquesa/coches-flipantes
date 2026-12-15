@@ -304,7 +304,10 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')S=Ob
 if(!Array.isArray(S.friends))S.friends=[];if(!Array.isArray(S.claimed))S.claimed=[];S.xp=+S.xp||0;
 if(!/^[A-Z]{6}$/.test(S.myCode||'')){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';S.myCode=Array.from({length:6},()=>A[Math.random()*A.length|0]).join('');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const isAdmin=()=>/^(taito|valenchu)$/i.test(String(S.name||'').trim());
+const VIP={taotito:'#ffd21f',valenchu:'#a855f7'};
+const vipCol=n=>VIP[String(n||'').trim().toLowerCase()]||'';
+const isAdmin=()=>!!vipCol(S.name);
+function paintName(el,n,def){const c=vipCol(n);el.style.color=c||def||'';el.style.fontWeight=c?'900':'';el.style.textShadow=c?'0 2px 0 #0a1230':''}
 const look=()=>({color:S.color,body:S.body,decal:S.decal});
 
 /* ---------- sound ---------- */
@@ -410,7 +413,7 @@ function drawBall(c,x,y,r,rot){
 /* ---------- screens ---------- */
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('coinBox').style.display=id==='game'?'none':'flex';cur=id;if(id==='shop')renderShop();if(id==='pass')renderPass();if(id==='online'){renderFriends();frListen()}else if(id!=='game')frStop();updCoins()}
 let cur='menu';
-function updCoins(){$('coinN').textContent=isAdmin()?'∞':S.coins;$('adminTag').style.display=isAdmin()?'block':'none'}
+function updCoins(){const ni=$('nameIn');if(ni)paintName(ni,S.name);$('coinN').textContent=isAdmin()?'∞':S.coins;$('adminTag').style.display=isAdmin()?'block':'none'}
 function updMenu(){for(const b of document.querySelectorAll('#modeRow .seg'))b.classList.toggle('on',+b.dataset.m===S.mode);for(const b of document.querySelectorAll('#diffRow .seg'))b.classList.toggle('on',+b.dataset.d===S.diff);$('bSnd').textContent=S.snd?'Sí':'No';$('bSnd').classList.toggle('on',S.snd)}
 document.querySelectorAll('#modeRow .seg').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;save();updMenu();initAudio();snd(660,.08)});
 document.querySelectorAll('#diffRow .seg').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();updMenu();initAudio();snd(660,.08)});
@@ -523,7 +526,7 @@ function startMatch(o){
   parts=[];buildBg();try{build3D()}catch(e){G3=null}
   const tc=(id,c)=>{$(id).style.background=c;$(id).style.color=light(c)?'#111':'#fff'};
   tc('s1',P.L.color);tc('s2',AI.L.color);
-  $('s1').textContent=0;$('s2').textContent=0;M.names=o?[o.hn,o.gn]:[S.name||'VOS',S.mode===1?'JUGADOR 2':'RIVAL'];$('n1').textContent=M.names[0].toUpperCase();$('n2').textContent=M.names[1].toUpperCase();for(const k in inp2)inp2[k]=false;$('keys').textContent=S.mode===1&&!o?'Jugador 1: A D mover · W saltar · S nitro  |  Jugador 2: ← → mover · ↑ saltar · ↓ nitro':'← → moverse · ↑ o Espacio saltar · Shift nitro · Enter para chatear';M.hint=S.mode===1?15:9;$('gcard').classList.remove('on');$('chatLog').innerHTML='';closeChat();setTimeout(()=>botSay(pick(['¡Hola! ¿Jugamos?','¡Preparate, que vengo con todo!','¡Suerte, crack!'])),1500);$('keys').style.opacity=1;
+  $('s1').textContent=0;$('s2').textContent=0;M.names=o?[o.hn,o.gn]:[S.name||'VOS',S.mode===1?'JUGADOR 2':'RIVAL'];$('n1').textContent=M.names[0].toUpperCase();$('n2').textContent=M.names[1].toUpperCase();paintName($('n1'),M.names[0]);paintName($('n2'),M.names[1]);for(const k in inp2)inp2[k]=false;$('keys').textContent=S.mode===1&&!o?'Jugador 1: A D mover · W saltar · S nitro  |  Jugador 2: ← → mover · ↑ saltar · ↓ nitro':'← → moverse · ↑ o Espacio saltar · Shift nitro · Enter para chatear';M.hint=S.mode===1?15:9;$('gcard').classList.remove('on');$('chatLog').innerHTML='';closeChat();setTimeout(()=>botSay(pick(['¡Hola! ¿Jugamos?','¡Preparate, que vengo con todo!','¡Suerte, crack!'])),1500);$('keys').style.opacity=1;
   show('game');kickoff();
   for(const k in inp)inp[k]=false;
 }
@@ -567,7 +570,7 @@ function openChat(){$('chatBox').classList.add('on');for(const k in inp)inp[k]=f
 function closeChat(){$('chatBox').classList.remove('on');$('chatIn').blur()}
 $('chatBtn').onclick=()=>{$('chatBox').classList.contains('on')?closeChat():openChat()};
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('chatIn').value.trim();if(v)sendChat(v);else closeChat()});
-function addChat(who,txt,col){const d=document.createElement('div');const b=document.createElement('b');b.textContent=who+':';b.style.color=col;d.append(b,document.createTextNode(txt));
+function addChat(who,txt,col){const d=document.createElement('div');const b=document.createElement('b');b.textContent=who+':';b.style.color=vipCol(who)||col;d.append(b,document.createTextNode(txt));
   const log=$('chatLog');log.append(d);while(log.children.length>5)log.firstChild.remove();
   setTimeout(()=>d.style.opacity=0,9000);setTimeout(()=>d.remove(),10000)}
 function carSay(c,txt){c.say={txt,t:3}}
@@ -709,7 +712,7 @@ function scored(who){
   M.state='goal';M.gt=2.6;M.shake=.5;
   M.gt=3;M.gwho=who;
   $('gtitle').textContent=(who===1||S.mode!==0||NET.on)?'¡GOOOL!':'Gol rival';
-  $('gname').textContent=M.names[who-1];
+  $('gname').textContent=M.names[who-1];paintName($('gname'),M.names[who-1],'#fff');
   $('gcard').classList.add('on');
   setTimeout(()=>botSay(who===1?pick(['¡Nooo! ¡Qué golazo!','¡Fue suerte!','¡Bien ahí!']):pick(['¡GOOOL! Jaja','¡Tomá!','¡Te la metí!'])),1200);
   if(who===1){M.s1++;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.18,'square',.06),i*110))}
