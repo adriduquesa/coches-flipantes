@@ -180,7 +180,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 </head>
 <body>
 
-<div class="coins" id="coinBox"><span class="coin"></span><span id="coinN">0</span></div>
+<div class="coins" id="coinBox"><span id="lvB" title="Tu nivel" style="background:linear-gradient(135deg,#ffd21f,#ff7a1a);color:#0a1230;border-radius:99px;padding:2px 10px;margin-right:4px">⭐ 1</span><span class="coin"></span><span id="coinN">0</span></div>
 
 <section id="menu" class="screen on">
   <canvas id="fans" aria-hidden="true"></canvas>
@@ -333,6 +333,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 
 <section id="pass" class="screen">
   <div class="top"><button class="back" data-go="menu">◀ Volver</button><h2>Pase Flipante</h2></div>
+  <div class="help" id="plv" style="margin-bottom:12px;text-align:center"></div>
   <div id="passTop"><div id="passLv"></div><div class="bar"><i id="passBar"></i></div><div id="passTxt"></div>
   <p class="small" style="margin:6px 0 0">Ganás puntos (XP) en cada partido: por jugar, por cada gol y por ganar. Es gratis: todo se gana jugando, sin plata de verdad.</p></div>
   <div class="grid" id="passGrid"></div>
@@ -418,6 +419,9 @@ BODIES.push({id:'ovni',n:'Ovni',p:-1});
 DECALS.push({id:'arcoiris',n:'Arcoíris',p:-1},{id:'cuadros',n:'Cuadros',p:-1},{id:'galaxia',n:'Galaxia',p:-1},{id:'corona',n:'Corona',p:-1});
 const ADMCOL='#00e5ff';
 const ALLCOLORS=COLORS.concat(PASS_COLORS.map(x=>x.c),[ADMCOL]);
+const TITS=[[1,'Novato'],[5,'Piloto'],[10,'Crack'],[20,'Campeón'],[35,'Maestro'],[50,'Leyenda'],[75,'Flipante Supremo']];
+function plv(){if(typeof S.txp!=='number')S.txp=(S.xp||0)+((S.season||1)-1)*3000;let L=1,r=S.txp;while(r>=100+L*50){r-=100+L*50;L++}return{L,r,need:100+L*50,t:TITS.filter(x=>x[0]<=L).pop()[1]}}
+function updLv(){const p=plv();$('lvB').textContent='⭐ '+p.L;const el=$('plv');if(el)el.innerHTML=`<b style="font-size:1.3em">⭐ Nivel ${p.L} · ${p.t}</b><div class="bar" style="margin:6px 0"><i style="width:${Math.round(p.r/p.need*100)}%"></i></div><small>${p.r} / ${p.need} XP para el nivel ${p.L+1}. Cada 5 niveles: ¡Caja Flipante gratis!</small>`}
 const XPLV=150,PASS=[{m:50},{col:'#d4af37'},{m:75},{d:'arcoiris'},{m:100},{col:'#c0c7d1'},{d:'cuadros'},{m:120},{col:'#39ff14'},{b:'ovni'},{m:150},{m:150},{m:175},{d:'galaxia'},{m:200},{m:200},{m:250},{m:250},{m:300},{m:500,d:'corona'}];
 const passLvOf=id=>PASS.findIndex(r=>r.b===id||r.d===id||r.col===id)+1;
 const PERF=(location.search.match(/[?&]perfil=(\w{1,8})/)||[])[1];
@@ -569,7 +573,7 @@ function drawBall(c,x,y,r,rot){
 /* ---------- screens ---------- */
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);$('coinBox').style.display=id==='game'?'none':'flex';cur=id;if(id==='shop')renderShop();if(id==='pass')renderPass();if(id==='tour')renderTour();if(id==='online'){renderFriends();frListen()}updCoins()}
 let cur='menu';
-function updCoins(){const ni=$('nameIn');if(ni)paintName(ni,S.name);if(!isAdmin()&&S.color===ADMCOL){S.color='#1d7cf2';save()}if(!isAdmin()&&S.decal==='diamantes'){S.decal='nada';save()}$('coinN').textContent=S.coins;$('adminTag').style.display=isAdmin()?'block':'none';$('adminForm').style.display=vipCol(S.name)&&!isAdmin()?'flex':'none';if(!vipCol(S.name))$('adminMsg').textContent=''}
+function updCoins(){const ni=$('nameIn');if(ni)paintName(ni,S.name);if(!isAdmin()&&S.color===ADMCOL){S.color='#1d7cf2';save()}if(!isAdmin()&&S.decal==='diamantes'){S.decal='nada';save()}$('coinN').textContent=S.coins;updLv();$('adminTag').style.display=isAdmin()?'block':'none';$('adminForm').style.display=vipCol(S.name)&&!isAdmin()?'flex':'none';if(!vipCol(S.name))$('adminMsg').textContent=''}
 function updMenu(){for(const b of document.querySelectorAll('#modeRow .seg'))b.classList.toggle('on',+b.dataset.m===S.mode);for(const b of document.querySelectorAll('#diffRow .seg'))b.classList.toggle('on',+b.dataset.d===S.diff);$('bSnd').textContent=S.snd?'Sí':'No';$('bSnd').classList.toggle('on',S.snd)}
 document.querySelectorAll('#modeRow .seg').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;save();updMenu();initAudio();snd(660,.08)});
 document.querySelectorAll('#diffRow .seg').forEach(b=>b.onclick=()=>{S.diff=+b.dataset.d;save();updMenu();initAudio();snd(660,.08)});
@@ -1069,14 +1073,14 @@ function endMatch(){
   if(TOUR.cur&&TOUR.cur.a!==0&&TOUR.cur.b!==0){$('endT').textContent=`¡Ganó ${M.names[M.s1>M.s2?0:1]}!`;$('endS').textContent=`${M.names[0]} ${M.s1} - ${M.s2} ${M.names[1]}`;$('endC').textContent='Partido del torneo entre tus amigos.';$('bAgain').textContent='Seguir torneo';tourResult();$('end').classList.add('on');return}
   if(NET.on&&NET.role==='host')net({t:'end',s1:M.s1,s2:M.s2});
   const g2=NET.on&&NET.role==='guest',mine=g2?M.s2:M.s1,win=g2?M.s2>M.s1:M.s1>M.s2,earn=20+mine*15+(win?60:0);
-  const lv0=passLv(),xp=30+mine*20+(win?50:0);S.xp+=xp;
+  const lv0=passLv(),xp=30+mine*20+(win?50:0);S.xp+=xp;const pl0=plv().L;S.txp+=xp;const pl1=plv().L;let lvMsg='';if(pl1>pl0){let m=0,bx=0;for(let L=pl0+1;L<=pl1;L++){m+=25+L*5;if(L%5===0)bx++}S.coins+=m;S.boxes=(S.boxes||0)+bx;lvMsg=`<br>⭐ ¡Subiste al nivel ${pl1}! (${plv().t}) +${m} monedas`+(bx?` y ${bx} Caja Flipante gratis 🎁`:'');setTimeout(()=>{say('¡NIVEL '+pl1+'!',1.2);[659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.06),i*100))},1400)}
   const airB=(M.air||0)*25;S.coins+=earn+airB;
   const st=S.st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{});st.pj++;st.goles+=mine;st.aereos+=(M.air||0);if(win){st.pg++;st.racha++;st.mejor=Math.max(st.mejor,st.racha)}else st.racha=0;
   const ntro=(S.mode===1&&!NET.on)?[]:checkTros({win,mine,riv:g2?M.s1:M.s2,bot:S.mode===0&&!NET.on,df:DF(),net:NET.on});
   save();
   if(NET.on)$('endT').textContent=win?'¡Ganaste!':`¡Ganó ${M.names[g2?0:1]}!`;else $('endT').textContent=S.mode===1?(win?`¡Ganó ${S.name||'Jugador 1'}!`:'¡Ganó Jugador 2!'):(win?'¡Ganaste!':'¡Casi!');
   $('endS').textContent=`${M.names[0]} ${M.s1} - ${M.s2} ${M.names[1]}`;
-  const lv1=passLv();$('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn+airB} monedas · +${xp} XP del Pase`+(airB?`<br>Incluye +${airB} por goles aéreos ✈️`:'')+(st.racha>=2?`<br>🔥 ¡Racha de ${st.racha} victorias!`:'')+``+(lv1>lv0?`<br>¡Subiste al nivel ${lv1} del Pase Flipante! Andá a reclamar tu premio.`:'')+(ntro.length>2?`<br>🏆 ¡${ntro.length} trofeos nuevos! ${ntro.map(t=>t.i).join(' ')} +${ntro.reduce((a,t)=>a+t.m,0)} monedas (miralos en el Pase)`:ntro.map(t=>`<br>🏆 ¡Trofeo nuevo: ${t.i} ${t.n}! +${t.m} monedas`).join(''));if(ntro.length)setTimeout(()=>[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.06),i*90)),700);
+  const lv1=passLv();$('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn+airB} monedas · +${xp} XP del Pase`+(airB?`<br>Incluye +${airB} por goles aéreos ✈️`:'')+(st.racha>=2?`<br>🔥 ¡Racha de ${st.racha} victorias!`:'')+``+(lv1>lv0?`<br>¡Subiste al nivel ${lv1} del Pase Flipante! Andá a reclamar tu premio.`:'')+lvMsg+(ntro.length>2?`<br>🏆 ¡${ntro.length} trofeos nuevos! ${ntro.map(t=>t.i).join(' ')} +${ntro.reduce((a,t)=>a+t.m,0)} monedas (miralos en el Pase)`:ntro.map(t=>`<br>🏆 ¡Trofeo nuevo: ${t.i} ${t.n}! +${t.m} monedas`).join(''));if(ntro.length)setTimeout(()=>[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.06),i*90)),700);updLv();
   $('bAgain').textContent=TOUR.cur?'Seguir torneo':'Otra vez';if(TOUR.cur){$('endT').textContent=`¡Ganó ${M.names[M.s1>M.s2?0:1]}!`;tourResult()}
   $('end').classList.add('on');
   if(win)[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'square',.06),i*120));
