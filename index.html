@@ -76,6 +76,8 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
 .touchy #nitro{width:104px;height:104px}
 #game button{-webkit-user-select:none;-webkit-touch-callout:none}
 .touchy .tb{display:block}
+.tbz0 .tb,.tbz0 #nitro{transform:scale(.8);transform-origin:bottom center}
+.tbz2 .tb,.tbz2 #nitro{transform:scale(1.15);transform-origin:bottom center}
 .touchy #nitro i{display:none}
 #msg{position:absolute;left:0;right:0;top:32%;text-align:center;font:400 clamp(44px,11vw,120px)/1 Bungee,Impact,sans-serif;color:var(--yel);text-shadow:0 6px 0 #c2410c,0 0 30px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .2s}
 #msg small{display:block;font-size:.3em;color:#fff;text-shadow:0 3px 0 #000;margin-top:10px}
@@ -237,7 +239,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
     <button class="big" id="bPlay">¡Jugar!</button>
     <button class="big pink" id="bShop">Tienda de autos</button>
     <div class="duo"><button class="big blue" id="bFriends">Amigos</button><button class="big purple" id="bPass">Pase Flipante</button></div>
-    <button class="big green" id="bHelp">Cómo se juega</button>
+    <div class="duo"><button class="big green" id="bHelp">Cómo se juega</button><button class="big blue" id="bCtrl">⚙️ Controles</button></div>
   </div>
   <div class="lbl">Tu nombre</div>
   <input class="nm" id="nameIn" maxlength="12" autocomplete="off" spellcheck="false">
@@ -263,6 +265,18 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   </div>
   <div class="grid" id="grid"></div>
   <p class="sub" id="shopTip" style="margin-top:14px">Ganá monedas jugando partidos para comprar más diseños.</p>
+</section>
+
+<section id="ctrl" class="screen">
+  <div class="top"><button class="back" data-go="menu">◀ Volver</button><h2>Controles</h2></div>
+  <div class="help">
+    <p class="small">Tocá un botón y después apretá la tecla que quieras usar. Enter (chat), Esc y P (pausa) están reservadas.</p>
+    <div id="ctrlSets"></div>
+    <h3>Botones táctiles (tablet y celular)</h3>
+    <div class="row" id="tbRow"><button class="seg" data-z="0">Chicos</button><button class="seg" data-z="1">Normales</button><button class="seg" data-z="2">Grandes</button></div>
+    <button class="big pink" id="bCtrlReset" style="margin-top:16px">Volver a los controles de fábrica</button>
+    <p id="ctrlMsg" style="font-weight:900;text-align:center;min-height:1.4em"></p>
+  </div>
 </section>
 
 <section id="help" class="screen">
@@ -601,6 +615,9 @@ $('bFree').onclick=()=>{initAudio();TOUR.cur=null;NET.on=false;loadThen(()=>star
 $('bTour').onclick=()=>{initAudio();snd(520,.06);show('tour')};
 $('bShop').onclick=()=>loadThen(()=>show('shop'),'Abriendo la tienda...');
 $('bHelp').onclick=()=>loadThen(()=>show('help'));
+$('bCtrl').onclick=()=>loadThen(()=>{KWAIT=null;$('ctrlMsg').textContent='';renderCtrl();show('ctrl')},'Abriendo controles...');
+document.querySelectorAll('#tbRow .seg').forEach(b=>b.onclick=()=>{S.tbz=+b.dataset.z;save();applyKeys();renderCtrl();snd(660,.08)});
+$('bCtrlReset').onclick=()=>{delete S.keys;S.tbz=1;KWAIT=null;save();applyKeys();renderCtrl();$('ctrlMsg').textContent='Controles de fábrica restaurados.';snd(880,.08,'triangle')};
 $('bFriends').onclick=()=>loadThen(()=>{show('online');onlineHint()},'Buscando a tus amigos...');
 $('bPass').onclick=()=>loadThen(()=>show('pass'),'Abriendo el Pase...');
 
@@ -816,7 +833,7 @@ function startMatch(o){BD=null;
   parts=[];buildBg();try{build3D()}catch(e){G3=null}
   const tc=(id,c)=>{$(id).style.background=c;$(id).style.color=light(c)?'#111':'#fff'};
   tc('s1',P.L.color);tc('s2',AI.L.color);
-  $('s1').textContent=0;$('s2').textContent=0;M.names=o?[o.hn,o.gn]:[S.name||'VOS',S.mode===1?'JUGADOR 2':botName()];$('n1').textContent=M.names[0].toUpperCase();$('n2').textContent=M.names[1].toUpperCase();paintName($('n1'),M.names[0]);paintName($('n2'),M.names[1]);for(const k in inp2)inp2[k]=false;$('keys').textContent=S.mode===1&&!o?'Jugador 1: A D mover · W saltar · S nitro  |  Jugador 2: ← → mover · ↑ saltar · ↓ nitro':'← → moverse · ↑ o Espacio saltar · Shift nitro · Enter para chatear';M.hint=S.mode===1?15:9;$('gcard').classList.remove('on');$('chatLog').innerHTML='';closeChat();setTimeout(()=>botSay(pick(['¡Hola! ¿Jugamos?','¡Preparate, que vengo con todo!','¡Suerte, crack!'])),1500);$('keys').style.opacity=1;
+  $('s1').textContent=0;$('s2').textContent=0;M.names=o?[o.hn,o.gn]:[S.name||'VOS',S.mode===1?'JUGADOR 2':botName()];$('n1').textContent=M.names[0].toUpperCase();$('n2').textContent=M.names[1].toUpperCase();paintName($('n1'),M.names[0]);paintName($('n2'),M.names[1]);for(const k in inp2)inp2[k]=false;$('keys').textContent=keysHint(S.mode===1&&!o);M.hint=S.mode===1?15:9;$('gcard').classList.remove('on');$('chatLog').innerHTML='';closeChat();setTimeout(()=>botSay(pick(['¡Hola! ¿Jugamos?','¡Preparate, que vengo con todo!','¡Suerte, crack!'])),1500);$('keys').style.opacity=1;
   show('game');kickoff();
   for(const k in inp)inp[k]=false;
 }
@@ -832,8 +849,27 @@ function say(html,t=1.2){if(NET.on&&NET.role==='host')net({t:'say',h:String(html
 
 /* ---------- input ---------- */
 const inp={l:false,r:false,j:false,n:false},inp2={l:false,r:false,j:false,n:false};
-const KM2={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',ArrowDown:'n',ShiftRight:'n'},KMP1={KeyA:'l',KeyD:'r',KeyW:'j',Space:'j',KeyS:'n',ShiftLeft:'n',KeyN:'n'};
-const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j',ShiftLeft:'n',ShiftRight:'n',KeyN:'n',KeyK:'n'};
+let KM2,KMP1,KM;
+const KDEF={solo:{l:'ArrowLeft',r:'ArrowRight',j:'ArrowUp',n:'ShiftLeft'},p1:{l:'KeyA',r:'KeyD',j:'KeyW',n:'KeyS'},p2:{l:'ArrowLeft',r:'ArrowRight',j:'ArrowUp',n:'ArrowDown'}};
+const KSET=[['solo','1 jugador'],['p1','2 jugadores: Jugador 1'],['p2','2 jugadores: Jugador 2']],KACT=[['l','◀ Izquierda'],['r','Derecha ▶'],['j','Saltar'],['n','Nitro']];
+const kName=c=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Espacio',ShiftLeft:'Shift izq',ShiftRight:'Shift der',ControlLeft:'Ctrl izq',ControlRight:'Ctrl der',AltLeft:'Alt',Tab:'Tab',Backspace:'Borrar'})[c]||c.replace(/^Key|^Digit|^Numpad/,'');
+const kOf=()=>{const k=S.keys||{};return{solo:Object.assign({},KDEF.solo,k.solo),p1:Object.assign({},KDEF.p1,k.p1),p2:Object.assign({},KDEF.p2,k.p2)}};
+function applyKeys(){const k=kOf(),inv=o=>{const m={};for(const a in o)m[o[a]]=a;return m};
+  if(!S.keys){KM2={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',ArrowDown:'n',ShiftRight:'n'};KMP1={KeyA:'l',KeyD:'r',KeyW:'j',Space:'j',KeyS:'n',ShiftLeft:'n',KeyN:'n'};KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j',ShiftLeft:'n',ShiftRight:'n',KeyN:'n',KeyK:'n'}}
+  else{KM=inv(k.solo);KMP1=inv(k.p1);KM2=inv(k.p2)}
+  document.body.classList.remove('tbz0','tbz2');if(S.tbz===0)document.body.classList.add('tbz0');if(S.tbz===2)document.body.classList.add('tbz2')}
+function keysHint(two){const k=kOf(),f=o=>`${kName(o.l)} ${kName(o.r)} mover · ${kName(o.j)} saltar · ${kName(o.n)} nitro`;return two?`Jugador 1: ${f(k.p1)}  |  Jugador 2: ${f(k.p2)}`:(S.keys?f(k.solo):'← → moverse · ↑ o Espacio saltar · Shift nitro')+' · Enter para chatear'}
+let KWAIT=null;
+function renderCtrl(){const k=kOf();$('ctrlSets').innerHTML=KSET.map(([id,n])=>`<h3>${n}</h3><div class="row" style="flex-wrap:wrap;gap:8px">${KACT.map(([a,an])=>`<div style="text-align:center"><small style="display:block;font-weight:800">${an}</small><button class="seg${KWAIT&&KWAIT[0]===id&&KWAIT[1]===a?' on':''}" data-s="${id}" data-a="${a}" style="min-width:96px">${KWAIT&&KWAIT[0]===id&&KWAIT[1]===a?'¿Tecla?':kName(k[id][a])}</button></div>`).join('')}</div>`).join('');
+  $('ctrlSets').querySelectorAll('button').forEach(b=>b.onclick=()=>{KWAIT=[b.dataset.s,b.dataset.a];$('ctrlMsg').textContent='Apretá la tecla nueva (Esc para cancelar)';snd(600,.05);renderCtrl()});
+  document.querySelectorAll('#tbRow .seg').forEach(b=>b.classList.toggle('on',+b.dataset.z===(S.tbz??1)))}
+addEventListener('keydown',e=>{if(cur!=='ctrl'||!KWAIT)return;e.preventDefault();const [set,a]=KWAIT;
+  if(e.code==='Escape'){KWAIT=null;$('ctrlMsg').textContent='';renderCtrl();return}
+  if(['Enter','KeyP','KeyT','NumpadEnter'].includes(e.code)){$('ctrlMsg').textContent='Esa tecla está reservada, probá otra.';snd(160,.2,'sawtooth');return}
+  const k=kOf(),cur2=k[set],old=cur2[a];for(const b in cur2)if(b!==a&&cur2[b]===e.code)cur2[b]=old;cur2[a]=e.code;
+  if(set!=='solo'){const o=k[set==='p1'?'p2':'p1'];for(const b in o)if(o[b]===e.code){$('ctrlMsg').textContent=`¡Ojo! ${kName(e.code)} también la usa el otro jugador.`}}
+  else $('ctrlMsg').textContent=`¡Listo! ${kName(e.code)} guardada.`;
+  S.keys=k;KWAIT=null;save();applyKeys();renderCtrl();snd(880,.08,'triangle')});
 addEventListener('keydown',e=>{if(cur!=='game')return;if(e.target&&e.target.id==='chatIn'){if(e.key==='Escape')closeChat();return}if((e.key==='Enter'||e.code==='KeyT')&&!M.paused&&M.state!=='end'){e.preventDefault();openChat();return}if(S.mode===1){const k2=KM2[e.code],k1=KMP1[e.code];if(k2){inp2[k2]=true;e.preventDefault()}else if(k1){inp[k1]=true;e.preventDefault()}}else{const k=KM[e.code];if(k){inp[k]=true;e.preventDefault()}}if(e.code==='Escape'||e.code==='KeyP')togglePause()});
 addEventListener('keyup',e=>{if(S.mode===1){const k2=KM2[e.code],k1=KMP1[e.code];if(k2)inp2[k2]=false;if(k1)inp[k1]=false}else{const k=KM[e.code];if(k)inp[k]=false}});
 addEventListener('blur',()=>{for(const k in inp){inp[k]=false;inp2[k]=false}});
@@ -1439,7 +1475,7 @@ function loop(now){
  const h1=document.querySelector('#menu h1');h1.innerHTML=['Coches','Flipantes'].map((w,wi)=>`<span style="display:block">${[...w].map(ch=>`<span class="lt" style="color:${pal[k++%pal.length]};animation-delay:${(k*.08).toFixed(2)}s">${ch}</span>`).join('')}</span>`).join('');
  const m=$('menu');for(let i=0;i<26;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${Math.random()*100}%;background:${pap[i%6]};animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;m.prepend(d)}
  for(let i=0;i<6;i++){const d=document.createElement('i');d.className='cl';d.style.cssText=`top:${4+i*9}vh;--s:${(.5+Math.random()*.7).toFixed(2)};animation-duration:${30+Math.random()*30}s;animation-delay:${-Math.random()*50}s`;m.prepend(d)}}
-updMenu();updCoins();
+applyKeys();updMenu();updCoins();
 {const d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(S.lastGift!==today){$('gift').classList.add('on');$('bGift').onclick=()=>{initAudio();S.lastGift=today;S.coins+=50;S.boxes=(S.boxes||0)+1;save();updCoins();$('gift').classList.remove('on');snd(880,.12,'triangle');setTimeout(()=>snd(1320,.15,'triangle'),110)}}}
 requestAnimationFrame(loop);
 }
