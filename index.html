@@ -330,6 +330,7 @@ kbd{display:inline-block;background:#fff;color:#0b1d4a;border-radius:8px;padding
   <div id="passTop"><div id="passLv"></div><div class="bar"><i id="passBar"></i></div><div id="passTxt"></div>
   <p class="small" style="margin:6px 0 0">Ganás puntos (XP) en cada partido: por jugar, por cada gol y por ganar. Es gratis: todo se gana jugando, sin plata de verdad.</p></div>
   <div class="grid" id="passGrid"></div>
+  <div class="help" style="margin-top:14px"><h3>🏆 Trofeos <span id="troN" style="font-size:.8em;opacity:.8"></span></h3><div id="tros" class="grid" style="width:100%"></div></div>
   <div class="help" style="margin-top:14px"><h3>Tus estadísticas</h3><div id="stats" class="grid" style="width:100%"></div></div>
 </section>
 
@@ -650,7 +651,27 @@ function renderPass(){
     if(cv){const L=look();if(r.col)L.color=r.col;if(r.b)L.body=r.b;if(r.d)L.decal=r.d;const c=cv.getContext('2d');c.scale(2,2);drawCar(c,60,40,.95,L,1,0)}
     const b=el.querySelector('button');if(b)b.onclick=()=>claimPass(n)});
 }
-function renderStats(){const st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{});
+const TROS=[
+ {id:'gol1',i:'⚽',n:'Primer gol',d:'Meté tu primer gol.',m:50,f:(st)=>st.goles>=1},
+ {id:'win1',i:'🥇',n:'Primera victoria',d:'Ganá un partido.',m:50,f:(st)=>st.pg>=1},
+ {id:'aereo',i:'✈️',n:'Piloto aéreo',d:'Meté un gol aéreo.',m:75,f:(st)=>st.aereos>=1},
+ {id:'aereo10',i:'🚀',n:'Rey del aire',d:'Meté 10 goles aéreos.',m:200,f:(st)=>st.aereos>=10},
+ {id:'racha3',i:'🔥',n:'En racha',d:'Ganá 3 partidos seguidos.',m:150,f:(st)=>st.mejor>=3},
+ {id:'racha10',i:'🌋',n:'Imparable',d:'Ganá 10 partidos seguidos.',m:400,f:(st)=>st.mejor>=10},
+ {id:'gol50',i:'🎯',n:'Goleador',d:'Meté 50 goles en total.',m:200,f:(st)=>st.goles>=50},
+ {id:'pj25',i:'🏟️',n:'Veterano',d:'Jugá 25 partidos.',m:150,f:(st)=>st.pj>=25},
+ {id:'cero',i:'🧤',n:'Arco en cero',d:'Ganá un partido sin que te hagan goles.',m:150,f:(st,x)=>x.win&&x.riv===0&&x.mine>0},
+ {id:'normal',i:'🙂',n:'Le gané a Normal',d:'Ganale al bot en Normal.',m:100,f:(st,x)=>x.win&&x.bot&&x.df>=1},
+ {id:'dificil',i:'😤',n:'Le gané a Difícil',d:'Ganale al bot en Difícil.',m:200,f:(st,x)=>x.win&&x.bot&&x.df>=2},
+ {id:'imposible',i:'👹',n:'¡Lo imposible!',d:'Ganale al bot en Imposible.',m:500,f:(st,x)=>x.win&&x.bot&&x.df>=3},
+ {id:'amigo',i:'🤝',n:'Crack online',d:'Ganale a un amigo online.',m:150,f:(st,x)=>x.win&&x.net},
+ {id:'autos',i:'🚗',n:'Coleccionista',d:'Tené todas las carrocerías.',m:300,f:()=>BODIES.every(b=>b.p===0||S.owned.includes(b.id))},
+];
+function checkTros(x){if(!Array.isArray(S.tro))S.tro=[];const st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{}),nw=[];
+  for(const t of TROS)if(!S.tro.includes(t.id)&&t.f(st,x||{})){S.tro.push(t.id);S.coins+=t.m;nw.push(t)}if(nw.length)save();return nw}
+function renderTros(){if(!Array.isArray(S.tro))S.tro=[];$('troN').textContent=`${S.tro.length} de ${TROS.length}`;
+  $('tros').innerHTML=TROS.map(t=>{const ok=S.tro.includes(t.id);return `<div class="pt${ok?' got':''}" style="${ok?'':'opacity:.55;filter:grayscale(1)'}"><span class="lv">${t.n}</span><div class="ic" style="font-size:30px">${ok?t.i:'🔒'}</div><small style="display:block;font-size:12px;line-height:1.2">${t.d}<br><b>${ok?'¡Conseguido!':'+'+t.m+' monedas'}</b></small></div>`}).join('')}
+function renderStats(){renderTros();const st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{});
   $('stats').innerHTML=[['Partidos',st.pj],['Victorias',st.pg],['Goles',st.goles],['Goles aéreos',st.aereos],['Racha actual',st.racha],['Mejor racha',st.mejor]].map(([n,v])=>`<div class="pt"><span class="lv">${n}</span><div class="ic">${v}</div></div>`).join('')}
 function claimPass(n){const r=PASS[n-1];if(!r||S.claimed.includes(n)||passLv()<n)return;
   S.claimed.push(n);if(r.m)S.coins+=r.m;for(const id of [r.col,r.b,r.d])if(id){if(S.owned.includes(id))S.coins+=100;else S.owned.push(id)}
@@ -978,10 +999,11 @@ function endMatch(){
   const lv0=passLv(),xp=30+mine*20+(win?50:0);S.xp+=xp;
   const airB=(M.air||0)*25;S.coins+=earn+airB;
   const st=S.st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{});st.pj++;st.goles+=mine;st.aereos+=(M.air||0);if(win){st.pg++;st.racha++;st.mejor=Math.max(st.mejor,st.racha)}else st.racha=0;
+  const ntro=(S.mode===1&&!NET.on)?[]:checkTros({win,mine,riv:g2?M.s1:M.s2,bot:S.mode===0&&!NET.on,df:DF(),net:NET.on});
   save();
   if(NET.on)$('endT').textContent=win?'¡Ganaste!':`¡Ganó ${M.names[g2?0:1]}!`;else $('endT').textContent=S.mode===1?(win?`¡Ganó ${S.name||'Jugador 1'}!`:'¡Ganó Jugador 2!'):(win?'¡Ganaste!':'¡Casi!');
   $('endS').textContent=`${M.names[0]} ${M.s1} - ${M.s2} ${M.names[1]}`;
-  const lv1=passLv();$('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn+airB} monedas · +${xp} XP del Pase`+(airB?`<br>Incluye +${airB} por goles aéreos ✈️`:'')+(st.racha>=2?`<br>🔥 ¡Racha de ${st.racha} victorias!`:'')+``+(lv1>lv0?`<br>¡Subiste al nivel ${lv1} del Pase Flipante! Andá a reclamar tu premio.`:'');
+  const lv1=passLv();$('endC').innerHTML=`<span class="coin" style="vertical-align:-4px"></span> +${earn+airB} monedas · +${xp} XP del Pase`+(airB?`<br>Incluye +${airB} por goles aéreos ✈️`:'')+(st.racha>=2?`<br>🔥 ¡Racha de ${st.racha} victorias!`:'')+``+(lv1>lv0?`<br>¡Subiste al nivel ${lv1} del Pase Flipante! Andá a reclamar tu premio.`:'')+(ntro.length>2?`<br>🏆 ¡${ntro.length} trofeos nuevos! ${ntro.map(t=>t.i).join(' ')} +${ntro.reduce((a,t)=>a+t.m,0)} monedas (miralos en el Pase)`:ntro.map(t=>`<br>🏆 ¡Trofeo nuevo: ${t.i} ${t.n}! +${t.m} monedas`).join(''));if(ntro.length)setTimeout(()=>[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.06),i*90)),700);
   $('bAgain').textContent=TOUR.cur?'Seguir torneo':'Otra vez';if(TOUR.cur){$('endT').textContent=`¡Ganó ${M.names[M.s1>M.s2?0:1]}!`;tourResult()}
   $('end').classList.add('on');
   if(win)[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'square',.06),i*120));
