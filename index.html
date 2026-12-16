@@ -973,25 +973,32 @@ function aiAirDribble(c){
     c.drib=(c.drib||0)+1/120;
     const want=bx+14;if(c.x<want-6)o.r=true;else if(c.x>want+6)o.l=true;
     if(above<95||c.vy>-60)o.n=true;
+    if(ball.vx>120||bx>W*.75){o.n=false;o.r=false;o.l=true}c.dir=-1;
     ball.vx+=(c.vx-ball.vx)*Math.min(1,3/120);
     if(c.drib>.4&&!c.said&&Math.random()<.02){c.said=1;botSay(pick(['¡Mirá cómo la llevo volando!','¡AIR DRIBBLE!','¡Esto es nivel imposible!']))}
     return o}
   c.drib=0;
+  if(c.x<bx-25)return goAround(c,o);
   // ball in the air: get under it and fly up to meet it
   if(by<FLOOR-110){const t=Math.max(0,(c.y-by-60)/700),gx=bx+ball.vx*t+16;
     if(c.x<gx-10)o.r=true;else if(c.x>gx+10)o.l=true;
     if(Math.abs(c.x-gx)<70&&above>60){if(c.ground)o.j=true;else o.n=true}
     return o}
   // ball on the ground: come from the right side and scoop it up
-  if(c.x<bx+40){o.r=true;return o}
+  if(c.x<bx+40)return goAround(c,o);
   const d=c.x-bx;if(d>90)o.l=true;
   if(d<=95&&c.ground&&Math.abs(ball.vx)<500){o.l=true;o.j=true}
   return o}
 let BD=null;const DF=()=>BD??S.diff;
+/* bot on the wrong side of the ball (between ball and its own goal side): go around it, never push it toward its own goal */
+function goAround(c,o){const d=ball.x-c.x,low=ball.y>FLOOR-120;o.r=true;o.l=false;o.n=false;o.j=false;
+  if(low&&d<240&&d>-30){if(c.ground){if(d>150)o.j=true;else{o.r=false;o.l=true}}else if(c.y>ball.y-BR-35){o.r=false;o.l=true}}
+  return o}
 function aiInput(c){
   const df=DF();c.mdr=false;
-  if(df===3&&((c.drib||0)>0||(ball.y<FLOOR-110&&Math.abs(ball.x-c.x)<260))){c.mdr=true;return aiAirDribble(c)}
-  const lv=[.35,.8,2,2.5][df],pr=[.5,.8,.8,.8][df],o={l:false,r:false,j:false,n:false};
+  if(df===3)c.nitro=Math.min(100,c.nitro+30/120);
+  if(df===3&&((c.drib||0)>0||(!c.ground&&ball.x<W*.6&&Math.abs(ball.x-c.x)<60&&c.y-ball.y>20&&c.y-ball.y<150))){c.mdr=true;return aiAirDribble(c)}
+  const lv=[.35,1.2,2,2.5][df],pr=[.5,.8,.8,.8][df],o={l:false,r:false,j:false,n:false};
   let tx;
   if(c.x<ball.x-20)tx=ball.x+230;else tx=ball.x+30;
   if(ball.x>W*.72&&ball.vx>200)tx=Math.max(tx,W-GD-40);
@@ -1005,6 +1012,7 @@ function aiInput(c){
   else if(c.ground&&Math.abs(dx)>380&&c.nitro>25&&Math.random()<.03*lv)c.aiN=.6;
   if(!c.ground&&ball.y<c.y-40&&near&&c.nitro>10&&df>0)o.n=true;
   if(df===0){o.n=false;if(Math.random()<.3){o.l=o.r=false}}
+  if(c.x<ball.x-20&&!(df===0&&!o.r&&!o.l))goAround(c,o);
   return o;
 }
 function step(dt){
@@ -1013,7 +1021,7 @@ function step(dt){
   const frozen=M.state==='count';
   const pi=frozen?{}:inp,ai=frozen?{}:NET.on?NET.rin:S.mode===1?inp2:aiInput(AI);
   if(M.free){P.nitro=100;AI.x=-500;AI.y=FLOOR-CHH;AI.vx=AI.vy=0}
-  updCar(P,pi,dt,1);if(!M.free)updCar(AI,ai,dt,(S.mode!==0||NET.on)?1:[.62,.85,.8,AI.mdr?1.05:.85][DF()]);
+  updCar(P,pi,dt,1);if(!M.free)updCar(AI,ai,dt,(S.mode!==0||NET.on)?1:[.62,.85,.8,AI.mdr?1.05:.8][DF()]);
   if(!M.free)carCar(P,AI);
   if(!frozen){
     ball.vy+=1600*dt;ball.vx*=Math.pow(.85,dt);ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
