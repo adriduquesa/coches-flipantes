@@ -592,7 +592,7 @@ function renderTour(){const T=S.tour;$('tourSetup').style.display=T?'none':'bloc
   if(!T){document.querySelectorAll('#tourSize .seg').forEach(b=>b.classList.toggle('on',+b.dataset.n===TOUR.size));
     const sl=$('tourSlots'),old=[...sl.querySelectorAll('input')].map(x=>x.value);sl.textContent='';
     for(let i=0;i<TOUR.size;i++){const inp=document.createElement('input');inp.className='nm';inp.maxLength=12;inp.autocomplete='off';
-      if(i===0){inp.value=S.name||'Vos';inp.disabled=true}else{inp.placeholder='Bot '+i;inp.value=old[i]||''}sl.append(inp)}
+      if(i===0){inp.value=S.name||'Vos';inp.disabled=true}else{inp.placeholder=BOTN[i];inp.value=old[i]||''}sl.append(inp)}
     const fr=$('tourFriends');fr.textContent='';for(const f of S.friends){const b=document.createElement('button');b.className='seg';b.textContent='+ '+f.name;
       b.onclick=()=>{const e=[...sl.querySelectorAll('input')].find((x,i)=>i>0&&!x.value);if(e){e.value=f.name;snd(700,.06,'triangle')}};fr.append(b)}
     return}
@@ -620,7 +620,7 @@ function tourResult(){const T=S.tour,m=TOUR.cur;m.sa=M.s1;m.sb=M.s2;m.w=M.s1>M.s
 function tourRestore(){if(TOUR.prev){S.mode=TOUR.prev.mode;save();updMenu();TOUR.prev=null}}
 document.querySelectorAll('#tourSize .seg').forEach(b=>b.onclick=()=>{TOUR.size=+b.dataset.n;snd(660,.08);renderTour()});
 $('bTourGo').onclick=()=>{initAudio();const ins=[...$('tourSlots').querySelectorAll('input')];
-  const p=ins.map((x,i)=>{const n=cleanName(x.value,'');return i===0?{n:S.name||'Vos',bot:false}:n?{n,bot:false}:{n:'Bot '+i,bot:true}});
+  const bn=BOTN.slice(1).sort(()=>Math.random()-.5);bn.unshift('');const p=ins.map((x,i)=>{const n=cleanName(x.value,'');return i===0?{n:S.name||'Vos',bot:false}:n?{n,bot:false}:{n:bn[i],bot:true}});
   const order=[0,...p.slice(1).map((_,i)=>i+1).sort(()=>Math.random()-.5)];const r0=[];for(let i=0;i<order.length;i+=2)r0.push({a:order[i],b:order[i+1],w:null});
   S.tour={p,rounds:[r0],champ:null};tourAdvance();snd(880,.12,'triangle');renderTour()};
 $('bTourNew').onclick=()=>{S.tour=null;save();renderTour()};
@@ -663,6 +663,7 @@ addEventListener('resize',resize);resize();
 const walls=[{x:0,y:-200,w:GD,h:FLOOR-GH+200},{x:W-GD,y:-200,w:GD,h:FLOOR-GH+200}];
 let P,AI,ball,parts=[],pads=[],M={};
 function newCar(x,dir,L){return{x,y:FLOOR-CHH,vx:0,vy:0,dir,tilt:0,spin:0,ground:true,nitro:50,boost:false,L,wr:0,jt:0,aiN:0}}
+const BOTN=['Flipantes',...Array.from({length:10},(_,i)=>'Flipantes '+(i+1))];function botName(){return BOTN[Math.random()*BOTN.length|0]}
 function rivalLook(){const pool=COLORS.filter(c=>c!==S.color&&c!=='#1f2937'&&c!=='#f1f5f9');const col=S.color==='#ff7a1a'?'#8b5cf6':'#ff7a1a';return{color:pool.includes(col)?col:pool[0],body:['bolido','tiburon','burbuja','monstruo'][Math.floor(Math.random()*4)],decal:['rayas','llamas','estrellas','lunares'][Math.floor(Math.random()*4)]}}
 let bg=null;
 let CROWD=[];
@@ -722,7 +723,7 @@ function startMatch(o){
   parts=[];buildBg();try{build3D()}catch(e){G3=null}
   const tc=(id,c)=>{$(id).style.background=c;$(id).style.color=light(c)?'#111':'#fff'};
   tc('s1',P.L.color);tc('s2',AI.L.color);
-  $('s1').textContent=0;$('s2').textContent=0;M.names=o?[o.hn,o.gn]:[S.name||'VOS',S.mode===1?'JUGADOR 2':'RIVAL'];$('n1').textContent=M.names[0].toUpperCase();$('n2').textContent=M.names[1].toUpperCase();paintName($('n1'),M.names[0]);paintName($('n2'),M.names[1]);for(const k in inp2)inp2[k]=false;$('keys').textContent=S.mode===1&&!o?'Jugador 1: A D mover · W saltar · S nitro  |  Jugador 2: ← → mover · ↑ saltar · ↓ nitro':'← → moverse · ↑ o Espacio saltar · Shift nitro · Enter para chatear';M.hint=S.mode===1?15:9;$('gcard').classList.remove('on');$('chatLog').innerHTML='';closeChat();setTimeout(()=>botSay(pick(['¡Hola! ¿Jugamos?','¡Preparate, que vengo con todo!','¡Suerte, crack!'])),1500);$('keys').style.opacity=1;
+  $('s1').textContent=0;$('s2').textContent=0;M.names=o?[o.hn,o.gn]:[S.name||'VOS',S.mode===1?'JUGADOR 2':botName()];$('n1').textContent=M.names[0].toUpperCase();$('n2').textContent=M.names[1].toUpperCase();paintName($('n1'),M.names[0]);paintName($('n2'),M.names[1]);for(const k in inp2)inp2[k]=false;$('keys').textContent=S.mode===1&&!o?'Jugador 1: A D mover · W saltar · S nitro  |  Jugador 2: ← → mover · ↑ saltar · ↓ nitro':'← → moverse · ↑ o Espacio saltar · Shift nitro · Enter para chatear';M.hint=S.mode===1?15:9;$('gcard').classList.remove('on');$('chatLog').innerHTML='';closeChat();setTimeout(()=>botSay(pick(['¡Hola! ¿Jugamos?','¡Preparate, que vengo con todo!','¡Suerte, crack!'])),1500);$('keys').style.opacity=1;
   show('game');kickoff();
   for(const k in inp)inp[k]=false;
 }
@@ -787,7 +788,7 @@ function sendChat(v){
   setTimeout(()=>botReply(v),900+Math.random()*900)}
 function meCar(){return NET.on&&NET.role==='guest'?AI:P}
 const pick=a=>a[Math.random()*a.length|0];
-function botSay(txt){if(cur!=='game'||!AI||S.mode!==0||NET.on||M.free)return;addChat('Rival',txt,'#fdba74');carSay(AI,txt);snd(600,.05,'triangle',.04)}
+function botSay(txt){if(cur!=='game'||!AI||S.mode!==0||NET.on||M.free)return;addChat(M.names&&M.names[1]||'Rival',txt,'#fdba74');carSay(AI,txt);snd(600,.05,'triangle',.04)}
 function botReply(v){const t=v.toLowerCase();let r;
   if(/hola|buenas|hey/.test(t))r=pick(['¡Hola! ¿Listo para perder? Jaja','¡Hola, crack!','¡Buenas! Que gane el mejor']);
   else if(/gol|golazo/.test(t))r=pick(['¡Fue suerte! Jaja','¡Qué golazo, no lo puedo creer!','El próximo lo hago yo']);
