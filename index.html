@@ -715,7 +715,7 @@ function goal(c,x,col,side){
   c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(x,FLOOR-GH-12,GD,12);c.strokeRect(px,FLOOR-GH-12,10,GH+12);
 }
 
-function startMatch(o){
+function startMatch(o){BD=null;
   P=newCar(380,1,o?o.hl:look());AI=newCar(W-380,-1,o?o.gl:rivalLook());
   ball={x:W/2,y:300,vx:0,vy:0,rot:0};
   pads=[{x:240},{x:W/2-260},{x:W/2+260},{x:W-240}].map(p=>({x:p.x,y:FLOOR-14,t:0}));
@@ -898,13 +898,15 @@ function aiAirDribble(c){
   const d=c.x-bx;if(d>90)o.l=true;
   if(d<=95&&c.ground&&Math.abs(ball.vx)<500){o.l=true;o.j=true}
   return o}
+let BD=null;const DF=()=>BD??S.diff;
 function aiInput(c){
-  if(S.diff===3)return aiAirDribble(c);
-  const lv=[.62,.82,1][S.diff],o={l:false,r:false,j:false,n:false};
+  const df=DF();c.mdr=false;
+  if(df===3&&((c.drib||0)>0||(ball.y<FLOOR-110&&Math.abs(ball.x-c.x)<260))){c.mdr=true;return aiAirDribble(c)}
+  const lv=[.35,.8,2,2.5][df],pr=[.5,.8,.8,.8][df],o={l:false,r:false,j:false,n:false};
   let tx;
   if(c.x<ball.x-20)tx=ball.x+230;else tx=ball.x+30;
   if(ball.x>W*.72&&ball.vx>200)tx=Math.max(tx,W-GD-40);
-  tx+=ball.vx*.22*lv;tx=clamp(tx,60,W-60);
+  tx+=ball.vx*.22*pr;tx=clamp(tx,60,W-60);
   const dx=tx-c.x;
   if(dx>20)o.r=true;else if(dx<-20)o.l=true;
   if(c.x>=ball.x-20&&Math.abs(c.x-ball.x)<160&&c.x<W-GD-30){o.l=true;o.r=false}
@@ -912,7 +914,8 @@ function aiInput(c){
   if(c.ground&&near&&ball.y<c.y-80&&ball.y>c.y-340&&Math.random()<.12*lv)o.j=true;
   if(c.aiN>0){c.aiN-=1/60;o.n=true}
   else if(c.ground&&Math.abs(dx)>380&&c.nitro>25&&Math.random()<.03*lv)c.aiN=.6;
-  if(!c.ground&&ball.y<c.y-40&&near&&c.nitro>10&&S.diff>0)o.n=true;
+  if(!c.ground&&ball.y<c.y-40&&near&&c.nitro>10&&df>0)o.n=true;
+  if(df===0){o.n=false;if(Math.random()<.3){o.l=o.r=false}}
   return o;
 }
 function step(dt){
@@ -921,7 +924,7 @@ function step(dt){
   const frozen=M.state==='count';
   const pi=frozen?{}:inp,ai=frozen?{}:NET.on?NET.rin:S.mode===1?inp2:aiInput(AI);
   if(M.free){P.nitro=100;AI.x=-500;AI.y=FLOOR-CHH;AI.vx=AI.vy=0}
-  updCar(P,pi,dt,1);if(!M.free)updCar(AI,ai,dt,(S.mode!==0||NET.on)?1:[.72,.86,.97,1.05][S.diff]);
+  updCar(P,pi,dt,1);if(!M.free)updCar(AI,ai,dt,(S.mode!==0||NET.on)?1:[.62,.85,.8,AI.mdr?1.05:.85][DF()]);
   if(!M.free)carCar(P,AI);
   if(!frozen){
     ball.vy+=1600*dt;ball.vx*=Math.pow(.85,dt);ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
@@ -1284,7 +1287,7 @@ function mmFail(tok){if(!MM.on||tok!==MM.tok)return;clearTimeout(MM.tm);MM.i++;n
   if(MM.i<MM.list.length)return mmTry();
   MM.i=0;MM.list.sort(()=>Math.random()-.5);const t2=++MM.tok;MM.tm=setTimeout(()=>{if(MM.on&&t2===MM.tok)mmTry()},3000)}
 function mmTry(){const f=MM.list[MM.i],tok=++MM.tok;MM.who=f.name;challenge(f,tok);MM.tm=setTimeout(()=>{if(!NET.on)mmFail(tok)},6000)}
-function mmBot(){mmStop();netReset();const st=S.st||{},r=st.pj?st.pg/st.pj:.4;S.diff=r<.3?0:r<.6?1:r<.85?2:3;S.mode=0;save();updMenu();loadThen(()=>{NET.on=false;startMatch()},'¡Rival bot de tu nivel!')}
+function mmBot(){mmStop();netReset();const st=S.st||{},r=st.pj?st.pg/st.pj:.4;const lvl=r<.3?0:r<.6?1:r<.85?2:3;S.mode=0;save();updMenu();loadThen(()=>{NET.on=false;startMatch();BD=lvl},'¡Rival bot de tu nivel!')}
 $('mmCancel').onclick=()=>{mmStop();netReset();status('Búsqueda cancelada.')};
 $('mmBot').onclick=mmBot;
 $('bMatch').onclick=()=>{initAudio();if(MM.on)return;
