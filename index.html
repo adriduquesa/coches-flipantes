@@ -734,8 +734,8 @@ const TROS=[
 ];
 function checkTros(x){if(!Array.isArray(S.tro))S.tro=[];const st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{}),nw=[];
   for(const t of TROS)if(!S.tro.includes(t.id)&&t.f(st,x||{})){S.tro.push(t.id);S.coins+=t.m;nw.push(t)}if(nw.length)save();return nw}
-function renderTros(){if(!Array.isArray(S.tro))S.tro=[];$('troN').textContent=`${S.tro.length} de ${TROS.length}`;
-  $('tros').innerHTML=TROS.map(t=>{const ok=S.tro.includes(t.id);return `<div class="pt${ok?' got':''}" style="${ok?'':'opacity:.55;filter:grayscale(1)'}"><span class="lv">${t.n}</span><div class="ic" style="font-size:30px">${ok?t.i:'🔒'}</div><small style="display:block;font-size:12px;line-height:1.2">${t.d}<br><b>${ok?'¡Conseguido!':'+'+t.m+' monedas'}</b></small></div>`}).join('')}
+function renderTros(){if(!Array.isArray(S.tro))S.tro=[];const adm=isAdmin();$('troN').textContent=adm?`${TROS.length} de ${TROS.length} 👑`:`${S.tro.length} de ${TROS.length}`;
+  $('tros').innerHTML=TROS.map(t=>{const ok=adm||S.tro.includes(t.id);return `<div class="pt${ok?' got':''}" style="${ok?'':'opacity:.55;filter:grayscale(1)'}"><span class="lv">${t.n}</span><div class="ic" style="font-size:30px">${ok?t.i:'🔒'}</div><small style="display:block;font-size:12px;line-height:1.2">${t.d}<br><b>${ok?'¡Conseguido!':'+'+t.m+' monedas'}</b></small></div>`}).join('')}
 function renderStats(){renderTros();const st=Object.assign({pj:0,pg:0,goles:0,racha:0,mejor:0,aereos:0},S.st||{});
   $('stats').innerHTML=[['Partidos',st.pj],['Victorias',st.pg],['Goles',st.goles],['Goles aéreos',st.aereos],['Racha actual',st.racha],['Mejor racha',st.mejor]].map(([n,v])=>`<div class="pt"><span class="lv">${n}</span><div class="ic">${v}</div></div>`).join('')}
 function claimPass(n){const r=PASS[n-1];if(!r||S.claimed.includes(n)||passLv()<n)return;
